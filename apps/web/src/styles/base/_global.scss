@@ -1,0 +1,44 @@
+@use "../abstracts/breakpoints" as breakpoints;
+
+:root {
+  color-scheme: light;
+
+  @include breakpoints.tablet {
+    --page-inset: 2rem;
+    --panel-inset: 2rem;
+  }
+
+  @include breakpoints.desktop {
+    --page-inset: clamp(2rem, 3.9vw, 5rem);
+    --panel-inset: 3rem;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-body);
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

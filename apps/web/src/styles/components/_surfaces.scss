@@ -1,0 +1,11 @@
+@use "../abstracts/textures";
+
+.surface-panel{
+  background-color: var(--color-panel);
+  
+  @include textures.grain;
+}
+
+.surface-panel--article{
+  @include textures.grain(var(--texture-article-opacity));
+}

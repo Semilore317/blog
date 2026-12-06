@@ -1,0 +1,31 @@
+@mixin grain($opacity: var(--texture-index-opacity)) {
+  position: relative;
+  isolation: isolate;
+
+  &::before{
+    content: "";
+    position: absolute;
+    inset:0;
+    z-index: -1;
+    pointer-events: none;
+
+    background-image:
+      radial-gradient(
+        ellipse at center,
+      #776e6529 0 0.75px,
+        transparent 1.6px
+      ),
+      radial-gradient(
+        ellipse at center,
+        #fff2 0 0.65px,
+        transparent 1.4px
+    );
+
+    background-position:
+      center,
+      calc(50% + 1px) calc(50% + 1px);
+
+    background-size: 5.8px 5.8px;
+    opacity: $opacity;
+  }
+}
