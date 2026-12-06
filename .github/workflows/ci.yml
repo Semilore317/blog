@@ -24,10 +24,44 @@ jobs:
 
       - name: Verify required files
         run: |
-            test -f README.md
-            test -f .gitignore
-            test -f .gitattributes
-            test -f .editorconfig
+          test -f README.md
+          test -f .gitignore
+          test -f .gitattributes
+          test -f .editorconfig
 
       - name: Check whitespace
         run: git diff-tree --root --check -r HEAD
+
+  web:
+    name: Frontend Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: apps/web
+
+    steps:
+      - name: Checkout repository
+        uses: action/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: action/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: apps/web/package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type check
+        run: bun run check
+
+      - name: Build frontend
+        run: bun run build
