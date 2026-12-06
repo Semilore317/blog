@@ -2,24 +2,16 @@
   position: relative;
   isolation: isolate;
 
-  &::before{
+  &::before {
     content: "";
     position: absolute;
-    inset:0;
+    inset: 0;
     z-index: -1;
     pointer-events: none;
 
     background-image:
-      radial-gradient(
-        ellipse at center,
-      #776e6529 0 0.75px,
-        transparent 1.6px
-      ),
-      radial-gradient(
-        ellipse at center,
-        #fff2 0 0.65px,
-        transparent 1.4px
-    );
+      radial-gradient(ellipse at center, #776e6529 0 0.75px, transparent 1.6px),
+      radial-gradient(ellipse at center, #fff2 0 0.65px, transparent 1.4px);
 
     background-position:
       center,

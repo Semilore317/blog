@@ -8,7 +8,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.0",
@@ -17,6 +19,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
     "sass": "^1.108.2",
     "typescript": "6"
   }
