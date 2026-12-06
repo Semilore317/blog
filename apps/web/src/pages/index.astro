@@ -1,6 +1,6 @@
 ---
 import "@fontsource-variable/instrument-sans";
-import "@fontsource-variable/instrument-sans/wght-italic.css"
+import "@fontsource-variable/instrument-sans/wght-italic.css";
 import "@/styles/main.scss";
 
 const title: string = "Abraham's Posts";
@@ -9,19 +9,24 @@ const title: string = "Abraham's Posts";
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <title>{title}</title>
   </head>
   <body>
     <main class="surface-panel">
-    <h1>Posts</h1>
-    <p>The publication is taking shape</p>
-  </main>
+      <h1>Posts</h1>
+      <p>The publication is taking shape</p>
+
+      <blog-demo-counter></blog-demo-counter>
+    </main>
+
+    <script>
+      import "@/components/lit/demo-counter/demo-counter";
+    </script>
   </body>
 </html>
-
 
 <style lang="scss">
   main {
@@ -29,7 +34,7 @@ const title: string = "Abraham's Posts";
     padding: var(--space-xl);
     min-height: 70vh;
 
-    h1{
+    h1 {
       font-weight: var(--font-size-display);
       font-weight: var(--font-weight-regular);
       line-height: var(--line-height-tight);
