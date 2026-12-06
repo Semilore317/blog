@@ -1,0 +1,51 @@
+---
+import { primaryNavigation, isNavigationItemActive } from "@/config/navigation";
+
+const pathname = Astro.url.pathname;
+---
+
+<style lang="scss">
+  @use "./site-header.scss";
+</style>
+
+<header class="site-header">
+  <a class="site-header__logo" href="/" aria-label="Abraham's Posts">
+    <img src="/favicon.ico" alt="" width="32" height="32" />
+  </a>
+
+  <nav class="site-header__navigation" aria-label="Primary navigation">
+    {
+      primaryNavigation.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            "site-header__link",
+            {
+              "site-header__link--active": isNavigationItemActive(item, pathname),
+            },
+          ]}
+          aria-current={
+            pathname === item.href
+              ? "page"
+              : isNavigationItemActive(item, pathname)
+                ? "location"
+                : undefined
+          }
+        >
+          {item.label}
+        </a>
+      ))
+    }
+  </nav>
+
+  <button
+    class="site-header__menu"
+    type="button"
+    aria-label="Open navigation"
+    aria-expanded="false"
+    aria-controls="navigation-overlay"
+  >
+    <span></span>
+    <span></span>
+  </button>
+</header>

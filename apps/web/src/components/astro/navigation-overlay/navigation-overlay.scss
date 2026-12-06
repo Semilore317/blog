@@ -1,0 +1,217 @@
+@use "../../../styles/abstracts/breakpoints";
+
+.navigation-overlay {
+  position: fixed;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  background: var(--color-paper);
+  color: var(--color-paper);
+  overflow: hidden;
+
+  transform-origin: var(--navigation-origin-x, 100%)
+    var(--navigation-origin-y, 0%);
+
+  &::backdrop {
+    background: transparent;
+  }
+}
+
+@keyframes navigation-enter {
+  from {
+    transform: rotate(var(--navigation-rotation)) translateY(-115%);
+  }
+
+  to {
+    transform: rotate(0deg) translateY(0);
+  }
+}
+
+@keyframes navigation-exit {
+  from {
+    transform: rotate(0deg) translateY(0);
+  }
+  to {
+    transform: rotate(var(--navigation-rotation)) translateY(-115%);
+  }
+}
+
+@keyframes navigation-link-enter {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.navigation-overlay[data-state="opening"] {
+  animation: navigation-enter var(--duration-spring) var(--ease-spring) both;
+}
+
+.navigation-overlay[data-state="closing"] {
+  animation: navigation-exit var(--duration-dismiss) var(--ease-dismiss) both;
+}
+
+.navigation-overlay[data-state="opening"] .navigation-overlay__link span {
+  animation: navigation-link-enter 330ms var(--ease-spring) both;
+  animation-delay: calc(110ms + var(--row, 0) * var(--duration-stagger));
+}
+
+.navigation-overlay__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  height: var(--overlay-header-height);
+  padding: 12px var(--page-inset) 0;
+
+  background: var(--color-paper);
+  color: var(--color-ink);
+
+  img {
+    width: var(--logo-size);
+    height: var(--logo-size);
+    image-rendering: pixelated;
+  }
+
+  @include breakpoints.tablet {
+    padding: 38px 3.85vw 0;
+  }
+}
+
+.navigation-overlay__close {
+  position: relative;
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    width: 40px;
+    height: 2px;
+    background: currentColor;
+  }
+
+  &::after {
+    transform: rotate(-90deg);
+  }
+}
+
+.navigation-overlay__surface {
+  position: relative;
+
+  height: calc(
+    100% - var(--overlay-header-height) - var(--overlay-bottom-space)
+  );
+
+  margin-inline: 1.15vw;
+  padding: 9vw 6vw;
+
+  background: var(--color-overlay);
+  border-radius: 0.5vw;
+  overflow: auto;
+
+  @include breakpoints.tablet {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    grid-template-areas: "links feature" "secondary feature";
+
+    column-gap: 11vw;
+    align-content: start;
+    padding: 5.8vw 4.7vw;
+  }
+}
+
+.navigation-overlay__links {
+  grid-area: links;
+}
+
+.navigation-overlay__link {
+  display: block;
+  overflow: hidden;
+
+  padding: 0.22em 0 0.27em;
+  border-bottom: 1px solid var(--color-overlay-divider);
+
+  font-size: var(--font-size-overlay-link);
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+
+  span {
+    display: block;
+  }
+
+  &:hover {
+    background: linear-gradient(180deg, #1d1d1d00, #1d1d1dcc);
+  }
+}
+
+.navigation-overlay__secondary {
+  grid-area: secondary;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 24px;
+}
+
+.navigation-overlay__feature {
+  grid-area: feature;
+  display: none;
+
+  @include breakpoints.tablet {
+    display: block;
+  }
+
+  p {
+    font-size: 2.6vw;
+    margin-top: 2.7vw;
+    letter-spacing: -0.04em;
+  }
+}
+
+.navigation-overlay__feature-image {
+  aspect-ratio: 1;
+  background: #363636;
+  overflow: hidden;
+
+  img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+}
+
+.navigation-overlay__surface :focus-visible {
+  outline-color: var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce){
+  .navigation-overlay[data-state="opening"],
+  .navigation-overlay[data-state="closing"],
+  .navigation-overlay[data-state="opening"]
+    .navigation-overlay__link span{
+      animation: none;
+    }
+}

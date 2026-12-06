@@ -1,0 +1,27 @@
+---
+import { primaryNavigation } from "@/config/navigation";
+
+const year = new Date().getFullYear();
+---
+
+<style lang="scss">
+  @use "./site-footer";
+</style>
+
+<footer class="site=footer">
+  <p class="site-footer__contact">Let's keep in touch</p>
+  <nav class="site-footer__navigation" aria-label="Footer navigation">
+    <span class="site-footer__identity">Abraham Bankole · Posts</span>
+
+    {primaryNavigation.map((item) => (
+      <a href={item.href}>{item.label}</a>
+    ))}
+
+    <a href="https://github.com/Semilore317">GitHub</a>
+  </nav>
+
+  <div class="site-footer__end">
+    <span>&copy; {year} Abraham Bankole </span>
+    <a href="#top"> Back to top &uarr;</a>
+  </div>
+</footer>

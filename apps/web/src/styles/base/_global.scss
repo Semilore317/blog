@@ -6,6 +6,13 @@
   @include breakpoints.tablet {
     --page-inset: 2rem;
     --panel-inset: 2rem;
+
+    --header-height: 107px;
+    --menu-width: 74px;
+    --menu-line-width: 60px;
+
+    --overlay-header-height: 78px;
+    --overlay-bottom-space: 21px;
   }
 
   @include breakpoints.desktop {
@@ -16,6 +23,10 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+html.navigation-open {
+  overflow: hidden;
 }
 
 body {

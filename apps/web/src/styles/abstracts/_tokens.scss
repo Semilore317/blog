@@ -1,9 +1,12 @@
 :root {
   // Colours
   --color-paper: #d5d0ca;
-  --color-panel: #d0cbc5 --color-ink: #151515;
-  --color-primary: #090805 // Borders
-    --color-border: #000;
+  --color-panel: #d0cbc5;
+  --color-ink: #151515;
+  --color-primary: #090805;
+
+  // Borders
+  --color-border: #000;
   --color-divider: #00000033;
   --color-overlay-divider: rgba(213, 208, 202, 0.2);
 
@@ -30,6 +33,34 @@
   --duration-slow: 450ms;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
+  // Spring Motion
+  --duration-spring: 550ms;
+  --duration-dismiss: 350ms;
+  --duration-stagger: 40ms;
+
+  --ease-spring: cubic-bezier(0.15, 0.8, 0.3, 1);
+  --ease-dismiss: cubic-bezier(0.4, 0, 0.8, 0.5);
+
+  @supports (animation-timing-function: linear(0, 1)) {
+    --ease-spring: linear(
+      0,
+      0.06,
+      0.23,
+      0.46,
+      0.69,
+      0.87,
+      0.98,
+      1.035,
+      1.04,
+      1.022,
+      1.006,
+      1
+    );
+  }
+
+  // Navigation motion
+  --navigation-rotation: 25deg;
+  
   // Typography
   --font-family-body: "Instrument Sans Variable", Arial, sans-serif;
 
@@ -46,19 +77,36 @@
   --font-size-xl: 1.25rem;
 
   // Editorial typography
-  // clamp(min, preferred, max)
   --font-size-display: clamp(4rem, 10vw, 10rem);
   --font-size-post-title: clamp(2rem, 4vw, 4rem);
-  --font-size-preview-title: clamp(1.5rem, 2.4rem, 2.5rem);
+  --font-size-preview-title: clamp(1.5rem, 2.4vw, 2.5rem);
   --font-size-prose: clamp(1rem, 1.5vw, 1.375rem);
-  --font-size-section-heading: clamp(1.75rem, 3vw, 2.5rem) // Line heights
-    --line-height-tight: 1;
+  --font-size-section-heading: clamp(1.75rem, 3vw, 2.5rem);
+
+  // Line heights
+  --line-height-tight: 1;
   --line-height-heading: 1.1;
-  --line--height-body: 1.5;
+  --line-height-body: 1.5;
   --line-height-prose: 1.6;
 
   // Letter spacing
   --tracking-tight: -0.03em;
   --tracking-normal: 0;
   --tracking-wide: 0.05em;
+
+  // Navigation
+  --font-size-navigation: 0.85rem;
+  --line-height-navigation: 1.25rem;
+
+  // Navigation Overlay
+  --color-overlay: #171717;
+  --font-size-overlay-link: clamp(39px, 4.9vw, 94px);
+  --overlay-header-height: 62px;
+  --overlay-bottom-space: 10px;
+
+  // Header
+  --header-height: 68px;
+  --logo-size: 32px;
+  --menu-width: 52px;
+  --menu-line-width: 42px;
 }

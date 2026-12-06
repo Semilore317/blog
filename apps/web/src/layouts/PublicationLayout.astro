@@ -1,0 +1,36 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import SiteHeader from "@/components/astro/site-header/SiteHeader.astro";
+import NavigationOverlay from "@/components/astro/navigation-overlay/NavigationOverlay.astro";
+import SiteFooter from "@/components/astro/site-footer/SiteFooter.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<style lang="scss">
+  @use "./publication-layout.scss";
+</style>
+
+<BaseLayout title={title} description={description}>
+  <a class="skip-link" href="#main-content">
+    Skip to content
+  </a>
+
+  <div class="publication" id="top">
+    <SiteHeader />
+   
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+   
+    <SiteFooter />
+  </div>
+
+  <NavigationOverlay />
+</BaseLayout>
+

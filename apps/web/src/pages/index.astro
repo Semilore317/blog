@@ -1,44 +1,24 @@
 ---
-import "@fontsource-variable/instrument-sans";
-import "@fontsource-variable/instrument-sans/wght-italic.css";
-import "@/styles/main.scss";
-
-const title: string = "Abraham's Posts";
+import PublicationLayout from "@/layouts/PublicationLayout.astro";
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <title>{title}</title>
-  </head>
-  <body>
-    <main class="surface-panel">
-      <h1>Posts</h1>
-      <p>The publication is taking shape</p>
-
-      <blog-demo-counter></blog-demo-counter>
-    </main>
-
-    <script>
-      import "@/components/lit/demo-counter/demo-counter";
-    </script>
-  </body>
-</html>
+<PublicationLayout title="Abraham's Posts">
+  <section class="surface-panel posts">
+    <h1>Posts</h1>
+    <p>The publication is taking shape</p>
+  </section>
+</PublicationLayout>
 
 <style lang="scss">
-  main {
-    margin-inline: var(--page-inset);
-    padding: var(--space-xl);
+  .posts {
+    padding: var(--panel-inset);
     min-height: 70vh;
+  }
 
-    h1 {
-      font-weight: var(--font-size-display);
-      font-weight: var(--font-weight-regular);
-      line-height: var(--line-height-tight);
-      margin-bottom: var(--space-md);
-    }
+  h1 {
+    font-size: var(--font-size-display);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-tight);
+    margin-bottom: var(--space-md);
   }
 </style>

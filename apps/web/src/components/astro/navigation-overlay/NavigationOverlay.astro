@@ -1,0 +1,71 @@
+---
+import { Image } from "astro:assets";
+import { primaryNavigation, isNavigationItemActive } from "@/config/navigation";
+import portrait from "@/assets/profile/portrait.png";
+
+const pathname = Astro.url.pathname;
+---
+
+<script>
+  import "./navigation-overlay";
+</script>
+
+<style lang="scss">
+  @use "./navigation-overlay";
+</style>
+
+<dialog
+  id="navigation-overlay"
+  class="navigation-overlay"
+  aria-label="Site navigation"
+>
+  <form class="navigation-overlay__bar">
+    <img src="/favicon.ico" alt="" width="32" height="32" />
+
+    <button
+      class="navigation-overlay__close"
+      type="button"
+      aria-label="Close navigation"
+      autofocus
+    ></button>
+  </form>
+
+  <div class="navigation-overlay__surface">
+    <nav class="navigation-overlay__links" aria-label="Expanded navigation">
+      {primaryNavigation.map((item, index) => (
+        <a
+          href={item.href}
+          class="navigation-overlay__link"
+          aria-current={
+            pathname === item.href
+              ? "page"
+              : isNavigationItemActive(item, pathname)
+                ? "location"
+                : undefined
+          }
+        >
+          <span style={`--row: ${index}`}>{item.label}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="navigation-overlay__secondary">
+      <a href="https://github.com/Semilore317">GitHub</a>
+    </div>
+
+    <div class="navigation-overlay__feature">
+      <div class="navigation-overlay__feature-image">
+        <Image
+          src={portrait}
+          alt="Portrait of Abraham Bankole"
+          width={800}
+          height={800}
+          format="webp"
+          quality={85}
+          loading="lazy"
+        />
+      </div>
+      <p>Abraham Bankole</p>
+    </div>
+  </div>
+</dialog>
