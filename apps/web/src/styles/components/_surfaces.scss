@@ -2,7 +2,7 @@
 
 .surface-panel{
   background-color: var(--color-panel);
-  
+
   @include textures.grain;
 }
 
