@@ -1,6 +1,14 @@
 @use "../../../styles/abstracts/breakpoints";
 
 .navigation-overlay {
+  --feature-radius: 1.2vw;
+  --feature-inset-x: 4.7vw;
+  --feature-inset-y: 5.8vw;
+
+  --surface-radius-x: calc(var(--feature-radius) + var(--feature-inset-x));
+
+  --surface-radius-y: calc(var(--feature-radius) + var(--feature-inset-y));
+
   position: fixed;
   inset: 0;
 
@@ -39,6 +47,7 @@
   from {
     transform: rotate(0deg) translateY(0);
   }
+
   to {
     transform: rotate(var(--navigation-rotation)) translateY(-115%);
   }
@@ -48,6 +57,7 @@
   from {
     transform: translateY(110%);
   }
+
   to {
     transform: translateY(0);
   }
@@ -132,11 +142,16 @@
   @include breakpoints.tablet {
     display: grid;
     grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
-    grid-template-areas: "links feature" "secondary feature";
+    grid-template-areas:
+      "links feature"
+      "secondary feature";
 
     column-gap: 11vw;
     align-content: start;
-    padding: 5.8vw 4.7vw;
+
+    padding: var(--feature-inset-y) var(--feature-inset-x);
+
+    border-radius: var(--surface-radius-x) / var(--surface-radius-y);
   }
 }
 
@@ -194,12 +209,14 @@
   aspect-ratio: 1;
   background: #363636;
   overflow: hidden;
+  border-radius: var(--feature-radius);
 
-  img{
+  img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: center;
+    display: block;
   }
 }
 
@@ -207,11 +224,10 @@
   outline-color: var(--color-paper);
 }
 
-@media (prefers-reduced-motion: reduce){
+@media (prefers-reduced-motion: reduce) {
   .navigation-overlay[data-state="opening"],
   .navigation-overlay[data-state="closing"],
-  .navigation-overlay[data-state="opening"]
-    .navigation-overlay__link span{
-      animation: none;
-    }
+  .navigation-overlay[data-state="opening"] .navigation-overlay__link span {
+    animation: none;
+  }
 }

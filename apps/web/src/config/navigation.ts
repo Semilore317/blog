@@ -31,17 +31,14 @@ export function isNavigationItemActive(
   item: NavigationItem,
   pathname: string,
 ): boolean {
-  if (item.external) return false
+  if (item.external) return false;
 
-  if (item.href === '/') 
+  if (item.href === "/")
     return (
       pathname === "/" ||
       pathname === "/posts" ||
       pathname.startsWith("/posts/")
     );
 
-  return (
-    pathname === item.href ||
-    pathname.startsWith(`${item.href}/`)
-  )
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

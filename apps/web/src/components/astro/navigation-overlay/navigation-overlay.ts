@@ -11,7 +11,7 @@ class NavigationController {
     this.bindEvents();
   }
 
-  public async open(): Promise<void>{
+  public async open(): Promise<void> {
     if (this.state !== "closed") {
       return;
     }
@@ -72,7 +72,7 @@ class NavigationController {
     });
   }
 
-  private updateTransformOrigin(): void{
+  private updateTransformOrigin(): void {
     const bounds = this.trigger.getBoundingClientRect();
 
     const x = bounds.left + bounds.width / 2;
@@ -82,21 +82,21 @@ class NavigationController {
     this.dialog.style.setProperty("--navigation-origin-y", `${y}px`);
   }
 
-  private async waitForAnimation(): Promise<void>{
+  private async waitForAnimation(): Promise<void> {
     const animations = this.dialog.getAnimations({
       subtree: true,
     });
 
-    await Promise.allSettled(
-      animations.map((animation) => animation.finished)
-    );
+    await Promise.allSettled(animations.map((animation) => animation.finished));
   }
 }
 
 const dialog = document.querySelector<HTMLDialogElement>("#navigation-overlay");
 const trigger = document.querySelector<HTMLButtonElement>(".site-header__menu");
-const closeButton = dialog?.querySelector<HTMLButtonElement>(".navigation-overlay__close");
+const closeButton = dialog?.querySelector<HTMLButtonElement>(
+  ".navigation-overlay__close",
+);
 
-if (dialog && trigger && closeButton) { 
+if (dialog && trigger && closeButton) {
   new NavigationController(dialog, trigger, closeButton);
 }

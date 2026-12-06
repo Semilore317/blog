@@ -25,4 +25,4 @@ export class DemoCounter extends LitElement {
   }
 }
 
-customElements.define("blog-demo-counter", DemoCounter)
+customElements.define("blog-demo-counter", DemoCounter);
