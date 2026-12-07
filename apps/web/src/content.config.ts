@@ -3,15 +3,26 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 import { postSchema } from "./content/schemas/posts";
+import { mediaSchema } from "./content/schemas/media";
 
 const posts = defineCollection({
-  loader: glob({ // where the content comes from
+  loader: glob({
+    // where the content comes from
     base: "../../content/posts",
     pattern: "**/*.{md,mdx}",
   }),
   schema: postSchema,
 });
 
+const media = defineCollection({
+  loader: glob({
+    pattern: "**/*.json",
+    base: "../../content/media",
+  }),
+  schema: mediaSchema,
+});
+
 export const collections = {
   posts,
+  media,
 };

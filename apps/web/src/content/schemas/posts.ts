@@ -27,7 +27,7 @@ export const postSchema = z
 
     tags: z.array(nonEmptyStringSchema).default([]),
 
-    toc: z.boolean().default(true),
+    tableOfContents: z.boolean().default(true),
     codeTheme: z.enum(["light", "dark"]).default("light"),
 
     relatedPosts: z.array(uuidSchema).default([]),
