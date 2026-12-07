@@ -1,5 +1,8 @@
 ---
 import PublicationLayout from "@/layouts/PublicationLayout.astro";
+import { validateContent } from "../content/validation/validate-content";
+
+await validateContent();
 ---
 
 <PublicationLayout title="Abraham's Posts">
