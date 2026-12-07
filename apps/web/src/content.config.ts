@@ -5,9 +5,11 @@ import { z } from "astro/zod";
 import { postSchema } from "./content/schemas/posts";
 import { mediaSchema } from "./content/schemas/media";
 import { pinSchema } from "./content/schemas/pin";
+import { albumSchema } from "./content/schemas/album";
 
 const posts = defineCollection({
-  loader: glob({ // where the content comes from
+  loader: glob({
+    // where the content comes from
     base: "../../content/posts",
     pattern: "**/*.{md,mdx}",
   }),
@@ -20,7 +22,7 @@ const media = defineCollection({
     base: "../../content/media",
   }),
   schema: mediaSchema,
-})
+});
 
 const pins = defineCollection({
   loader: glob({
@@ -30,8 +32,17 @@ const pins = defineCollection({
   schema: pinSchema,
 });
 
+const albums = defineCollection({
+  loader: glob({
+    pattern: "**/*.{yaml,yml}",
+    base: "../../content/albums",
+  }),
+  schema: albumSchema,
+});
+
 export const collections = {
   posts,
   media,
-  pins
+  pins,
+  albums,
 };

@@ -1,0 +1,8 @@
+id: "f9d153ac-2b8e-4e89-a5b0-61de76f4d2a1"
+slug: test-album
+title: Test Album
+cover: "3da2e17b-9739-4d74-a1bb-a9608607d1a8"
+mediaIds:
+  - "3da2e17b-9739-4d74-a1bb-a9608607d1a8"
+date: 2026-12-07
+description: Temporary album for validating the content system.

@@ -1,0 +1,24 @@
+{
+  "id": "3da2e17b-9739-4d74-a1bb-a9608607d1a8",
+  "type": "image",
+  "source": "originals/azure-storage-cover.jpg",
+  "version": 1,
+  "alternativeText": "Temporary cover image for Azure Storage Overflow",
+  "rights": "Temporary development fixture",
+  "galleryVisible": false,
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "variants":[
+    {
+      "path": "images/azure-storage-cover-960.webp",
+      "format": "webp",
+      "dimensions":{
+        "width": 960,
+        "height": 540
+      },
+      "sizeBytes": 85000
+    }
+  ]
+}
