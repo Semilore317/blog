@@ -13,6 +13,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
     "@fontsource-variable/instrument-sans": "^5.3.0",
     "astro": "^7.4.14",
     "lit": "^3.3.3"

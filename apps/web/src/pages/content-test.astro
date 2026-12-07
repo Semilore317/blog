@@ -1,0 +1,18 @@
+---
+import { getCollection, render } from "astro:content";
+
+const posts = await getCollection("posts");
+const post = posts[0];
+
+if (!post){
+  throw new Error("No post entries found.");
+}
+
+const { Content } = await render(post);
+---
+
+<h1> {post.data.title} </h1>
+<p> {post.data.description} </p>
+
+
+<Content />
