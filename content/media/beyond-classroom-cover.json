@@ -1,0 +1,25 @@
+{
+    "id": "ceacdbec-b788-402f-b2ba-fe112918285c",
+    "type": "image",
+    "source": "https://www.pexels.com/photo/6127374/",
+    "version": 1,
+    "alternativeText": "Modern concrete architecture surrounded by palm trees",
+    "attribution": "Pexels photo 6127374",
+    "rights": "Pexels License",
+    "galleryVisible": false,
+    "dimensions": {
+        "width": 3648,
+        "height": 5472
+    },
+    "variants": [
+        {
+            "path": "/fixtures/images/beyond-classroom-cover.webp",
+            "format": "webp",
+            "dimensions": {
+                "width": 1067,
+                "height": 1600
+            },
+            "sizeBytes": 146954
+        }
+    ]
+}

@@ -1,0 +1,25 @@
+{
+    "id": "6f5fbf0e-01d4-4b6d-b252-1ed424fb3ea7",
+    "type": "image",
+    "source": "https://www.pexels.com/photo/7370679/",
+    "version": 1,
+    "alternativeText": "Internal components of an exposed hard disk drive",
+    "attribution": "Pexels photo 7370679",
+    "rights": "Pexels License",
+    "galleryVisible": false,
+    "dimensions": {
+        "width": 5000,
+        "height": 3333
+    },
+    "variants": [
+        {
+            "path": "/fixtures/images/database-engine-cover.webp",
+            "format": "webp",
+            "dimensions": {
+                "width": 1200,
+                "height": 800
+            },
+            "sizeBytes": 70360
+        }
+    ]
+}

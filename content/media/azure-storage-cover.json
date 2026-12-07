@@ -1,24 +1,25 @@
 {
-  "id": "3da2e17b-9739-4d74-a1bb-a9608607d1a8",
-  "type": "image",
-  "source": "originals/azure-storage-cover.jpg",
-  "version": 1,
-  "alternativeText": "Temporary cover image for Azure Storage Overflow",
-  "rights": "Temporary development fixture",
-  "galleryVisible": false,
-  "dimensions": {
-    "width": 1920,
-    "height": 1080
-  },
-  "variants":[
-    {
-      "path": "images/azure-storage-cover-960.webp",
-      "format": "webp",
-      "dimensions":{
-        "width": 960,
-        "height": 540
-      },
-      "sizeBytes": 85000
-    }
-  ]
+    "id": "3da2e17b-9739-4d74-a1bb-a9608607d1a8",
+    "type": "image",
+    "source": "https://www.pexels.com/photo/4508751/",
+    "version": 1,
+    "alternativeText": "Rows of server racks in a data centre",
+    "attribution": "Pexels photo 4508751",
+    "rights": "Pexels License",
+    "galleryVisible": false,
+    "dimensions": {
+        "width": 5568,
+        "height": 3712
+    },
+    "variants": [
+        {
+            "path": "/fixtures/images/azure-storage-cover.webp",
+            "format": "webp",
+            "dimensions": {
+                "width": 1200,
+                "height": 800
+            },
+            "sizeBytes": 251498
+        }
+    ]
 }

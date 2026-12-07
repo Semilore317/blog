@@ -1,0 +1,25 @@
+{
+    "id": "99b71145-584b-476b-8bd5-c3ddf82d17d1",
+    "type": "image",
+    "source": "https://www.pexels.com/photo/14410656/",
+    "version": 1,
+    "alternativeText": "Notebook and pen illuminated by sunlight",
+    "attribution": "Pexels photo 14410656",
+    "rights": "Pexels License",
+    "galleryVisible": false,
+    "dimensions": {
+        "width": 4160,
+        "height": 6240
+    },
+    "variants": [
+        {
+            "path": "/fixtures/images/learning-slowly-cover.webp",
+            "format": "webp",
+            "dimensions": {
+                "width": 1067,
+                "height": 1600
+            },
+            "sizeBytes": 47178
+        }
+    ]
+}

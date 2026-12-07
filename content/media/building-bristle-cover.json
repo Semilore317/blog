@@ -1,0 +1,25 @@
+{
+    "id": "57a728ad-3a39-4e5c-ad0f-fbf29cf33a7c",
+    "type": "image",
+    "source": "https://www.pexels.com/photo/35655044/",
+    "version": 1,
+    "alternativeText": "Mechanical keyboard on a wooden desk",
+    "attribution": "Pexels photo 35655044",
+    "rights": "Pexels License",
+    "galleryVisible": false,
+    "dimensions": {
+        "width": 6000,
+        "height": 3719
+    },
+    "variants": [
+        {
+            "path": "/fixtures/images/building-bristle-cover.webp",
+            "format": "webp",
+            "dimensions": {
+                "width": 1200,
+                "height": 744
+            },
+            "sizeBytes": 179416
+        }
+    ]
+}
