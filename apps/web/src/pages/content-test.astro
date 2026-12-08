@@ -1,18 +1,32 @@
 ---
-import { getCollection, render } from "astro:content";
+import ArticlePreview from "@/components/astro/article-preview/ArticlePreview.astro";
+import { PostService } from "@/content/services/post-service";
+import PublicationLayout from "@/layouts/PublicationLayout.astro";
 
-const posts = await getCollection("posts");
-const post = posts[0];
-
-if (!post){
-  throw new Error("No post entries found.");
-}
-
-const { Content } = await render(post);
+const postService = await PostService.create();
+const previews = postService.getArticlePreviews();
 ---
 
-<h1> {post.data.title} </h1>
-<p> {post.data.description} </p>
+<PublicationLayout title="Article Preview Test">
+  <section class="preview-test">
+    {previews.map((preview, index) => (
+      <ArticlePreview preview={preview} priority={index === 0} />
+    ))}
+  </section>
+</PublicationLayout>
 
+<style lang="scss">
+  .preview-test{
+    width: 50%;
+    margin-left: auto;
+    padding: 2vw;
+  }
 
-<Content />
+  @media (max-width: 991px) {
+    .preview-test{
+      width: 100%;
+      padding: 4vw;
+    }
+  }
+
+</style>

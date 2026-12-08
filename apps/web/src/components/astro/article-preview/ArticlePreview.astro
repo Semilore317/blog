@@ -1,0 +1,78 @@
+---
+import type { ArticlePreviewData } from "../../../content/services/post-service";
+import "./article-preview.scss";
+
+interface Props {
+  preview: ArticlePreviewData;
+  priority?: boolean;
+}
+
+const { preview, priority = false } = Astro.props;
+
+const { post, cover } = preview;
+
+const coverVariant = cover.variants[0];
+
+const articleUrl = `/posts/${post.slug}`;
+
+const formattedDate = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+}).format(post.publishedAt);
+
+const actionLabel = post.format === "vlog" ? "Watch" : "Discover";
+---
+
+<article
+  class="article-preview"
+  data-category={post.category}
+  data-format={post.format}
+>
+  <div class="article-preview__cover">
+    <img
+      src={coverVariant.path}
+      alt={cover.alternativeText}
+      width={coverVariant.dimensions.width}
+      height={coverVariant.dimensions.height}
+      loading={priority ? "eager" : "lazy"}
+      fetchpriority={priority ? "high" : "auto"}
+      decoding="async"
+    />
+  </div>
+
+  <div class="article-preview__content">
+    <p class="article-preview__metadata">
+      <time datetime={post.publishedAt.toISOString()}>
+        {formattedDate}
+      </time>
+      <span aria-hidden="true">·</span>
+      <span>{post.category}</span>
+      <span aria-hidden="true">·</span>
+      <span>{post.format}</span>
+    </p>
+
+    <h2 class="article-preview__title">
+      <a href={articleUrl}>
+        {post.title}
+      </a>
+    </h2>
+
+    <a
+        class="article-preview__action"
+        href={articleUrl}
+        aria-label={`${actionLabel} ${post.title}`}
+        >
+        {actionLabel}
+        <span
+            class="article-preview__arrow"
+            aria-hidden="true">
+        </span>
+    </a>
+
+    <p class="article-preview__excerpt">
+      {post.description}
+    </p>
+  </div>
+</article>
