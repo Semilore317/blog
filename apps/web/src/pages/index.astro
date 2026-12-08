@@ -1,27 +1,75 @@
 ---
 import PublicationLayout from "@/layouts/PublicationLayout.astro";
+import ArticlePreview from "@/components/astro/article-preview/ArticlePreview.astro";
+
 import { validateContent } from "../content/validation/validate-content";
+import { PostService } from "@/content/services/post-service";
+
+import "./index.scss";
 
 await validateContent();
+
+const postService = await PostService.create();
+const previews = postService.getArticlePreviews();
 ---
 
-<PublicationLayout title="Abraham's Posts">
-  <section class="surface-panel posts">
-    <h1>Posts</h1>
-    <p>The publication is taking shape</p>
+
+<PublicationLayout title="Posts">
+  <section class="writing">
+    <div class="writing__masthead">
+      <h1 class="writing__heading">
+        <span class="writing__heading-desktop" aria-label="Blog - News">
+          <span class="writing__band" aria-hidden="true">
+            BL
+          </span>
+          <span class="writing__band" aria-hidden="true">
+            OG-
+          </span>
+          <span class="writing__band" aria-hidden="true">
+            NEW
+          </span>
+          <span class="writing__band" aria-hidden="true">
+            S
+          </span>
+        </span>
+
+        <span class="writing__heading-compact">Posts</span>
+      </h1>
+
+      <p class="writing__subtitle">
+        Notes on software,
+        <span>engineering and life.</span>
+      </p>
+    </div>
+
+    <div class="writing__feed">
+      <nav class="writing__filters" role="group" aria-label="Post categories">
+        <button type="button" data-category="all" aria-pressed="true">
+          All
+        </button>
+
+        <button type="button" data-category="engineering" aria-pressed="false">
+          Engineering
+        </button>
+
+        <button type="button" data-category="personal" aria-pressed="false">
+          Personal
+        </button>
+      </nav>
+
+      <div class="writing__articles">
+        {previews.map((preview, index) => (
+          <ArticlePreview preview={preview} priority={index === 0} />
+        ))}
+      </div>
+
+      <p class="writing__empty" role="status" hidden={previews.length > 0}>
+        No published posts yet.
+      </p>
+    </div>
   </section>
 </PublicationLayout>
 
-<style lang="scss">
-  .posts {
-    padding: var(--panel-inset);
-    min-height: 70vh;
-  }
-
-  h1 {
-    font-size: var(--font-size-display);
-    font-weight: var(--font-weight-regular);
-    line-height: var(--line-height-tight);
-    margin-bottom: var(--space-md);
-  }
-</style>
+<script>
+  import "../scripts/category-filter.ts";
+</script>
