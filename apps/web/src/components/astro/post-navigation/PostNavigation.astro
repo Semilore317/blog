@@ -1,0 +1,65 @@
+---
+import type { AdjacentPosts } from '@/content/services/post-service';
+
+interface Props{
+  adjacentPosts: AdjacentPosts;
+}
+
+const { adjacentPosts } = Astro.props;
+const { previous, next } = adjacentPosts;
+
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+{
+  (previous || next) && (
+    <nav
+      class="post-navigation"
+      aria-label="Adjacent posts"
+    >
+      {previous && (
+        <a
+          class="post-navigation__link post-navigation__link--previous"
+          href={`/posts/${previous.slug}`}
+          rel="prev"
+        >
+          <span class="post-navigation__direction">
+            <span aria-hidden="true">&larr;</span>
+            Previous post
+          </span>
+
+          <span class="post-navigation__title">
+            {previous.title}
+          </span>
+
+          <time datetime={previous.publishedAt.toISOString()}>
+            {dateFormatter.format(previous.publishedAt)}
+          </time>
+        </a>
+      )}
+
+     {next && (
+        <a
+        class="post-navigation__link post-navigation__link--next"
+        href={`/posts/${next.slug}`}
+        rel="next"
+        >
+          <span class="post-navigation__direction">
+            Next post
+
+            <span>&rarr;</span>
+          </span>
+
+          <time datetime="">
+            {dateFormatter.format(next.publishedAt)}
+          </time>
+        </a>
+     )}
+    </nav>
+  )
+}

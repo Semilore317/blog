@@ -1,0 +1,101 @@
+@use "../../../styles/abstracts/breakpoints";
+
+.post-navigation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  margin-block-start: var(--space-3xl);
+
+  border-block: 1px solid var(--color-divider);
+
+  &__link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: var(--space-sm);
+    padding-block: var(--space-xl);
+
+    min-width: 0;
+
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      .post-navigation__title {
+        text-decoration: underline;
+        text-underline-offset: 5px;
+      }
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+
+    &--previous {
+      grid-column: 1;
+    }
+
+    &--next {
+      grid-column: 1;
+    }
+
+    time {
+      font-size: var(--font-size-xs);
+      letter-spacing: var(--tracking-wide);
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+  }
+
+  &__direction {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+
+    font-size: var(--font-size-navigation);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  &__title {
+    font-size: var(--font-size-preview-title);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-tight);
+
+    overflow-wrap: break-word;
+  }
+
+  &__link + &__link {
+    border-block-start: 1px solid var(--color-divider);
+  }
+
+  @include breakpoints.desktop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    &__link {
+      padding-block: var(--space-xl);
+
+      &--previous {
+        grid-column: 1;
+        padding-inline-end: var(--space-xl);
+      }
+
+      &--next {
+        grid-column: 2;
+
+        padding-inline-start: var(--space-xl);
+
+        align-items: flex-end;
+        text-align: end;
+      }
+    }
+
+    &__link + &__link {
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--color-divider);
+    }
+  }
+}

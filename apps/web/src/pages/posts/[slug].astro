@@ -4,9 +4,16 @@ import "./post.scss";
 import { render, type CollectionEntry } from "astro:content";
 import type { GetStaticPaths } from "astro";
 
+import RelatedPosts from "@/components/astro/related-posts/RelatedPosts.astro";
+import PostNavigation from "@/components/astro/post-navigation/PostNavigation.astro";
 import TableOfContents from "@/components/astro/table-of-contents/TableOfContents.astro";
 import PublicationLayout from "@/layouts/PublicationLayout.astro";
-import { PostService } from "@/content/services/post-service";
+import {
+  PostService,
+  type AdjacentPosts,
+  type ArticlePreviewData,
+} from "@/content/services/post-service";
+
 import type { Media } from "@/content/schemas/media";
 
 export const getStaticPaths = (async () => {
@@ -19,6 +26,8 @@ export const getStaticPaths = (async () => {
     props: {
       entry,
       hero: postService.getHeroImage(entry.data),
+      adjacentPosts: postService.getAdjacentPosts(entry.data.id),
+      relatedPosts: postService.getRelatedPosts(entry.data),
     },
   }));
 }) satisfies GetStaticPaths;
@@ -26,9 +35,11 @@ export const getStaticPaths = (async () => {
 interface Props {
   entry: CollectionEntry<"posts">;
   hero: Extract<Media, { type: "image" }>;
+  adjacentPosts: AdjacentPosts;
+  relatedPosts: ArticlePreviewData[];
 }
 
-const { entry, hero } = Astro.props;
+const { entry, hero, adjacentPosts, relatedPosts } = Astro.props;
 
 const post = entry.data;
 const heroVariant = hero.variants[0];
@@ -87,15 +98,13 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
           },
         ]}
       >
-      {
-        showTableOfContents && (
-          <TableOfContents headings={headings}/>
-        )
-      }
+        {showTableOfContents && <TableOfContents headings={headings} />}
         <div class="post__body">
           <Content />
         </div>
       </div>
+      <PostNavigation adjacentPosts={adjacentPosts} />
+      <RelatedPosts posts={relatedPosts} />
     </div>
   </article>
 </PublicationLayout>

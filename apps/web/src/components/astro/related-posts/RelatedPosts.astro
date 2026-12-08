@@ -1,0 +1,78 @@
+---
+import "./related-posts.scss";
+
+import type { ArticlePreviewData } from '@/content/services/post-service';
+
+interface Props{
+  posts: ArticlePreviewData[];
+}
+
+const {posts} = Astro.props;
+
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+{
+  posts.length > 0 && (
+    <section
+      class="related-posts"
+      aria-labelledby="related-posts-heading"
+    >
+      <h2
+        id="related-posts-heading"
+        class="related-posts__heading"
+      >
+        Related posts
+      </h2>
+
+      <div class="related-posts__grid">
+        {posts.map(({post, cover}) => {
+          const variant = cover.variants[0];
+
+          return (
+            <article class="related-posts__entry">
+              <a
+                href={`/posts/${post.slug}`}
+                class="related-posts__link"
+              >
+                <div class="related-posts__cover">
+                  <img
+                      src={variant.path}
+                      alt={cover.alternativeText}
+                      width={variant.dimensions.width}
+                      height={variant.dimensions.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                </div>
+
+                <p class="related-posts__metadata">
+                  <time datetime={post.publishedAt.toISOString()}>
+                    {dateFormatter.format(post.publishedAt)}
+                  </time>
+
+                  <span aria-hidden="true">·</span>
+                  <span>{post.category}</span>
+                </p>
+
+                <h3 class="related-posts__title">
+                  {post.title}
+                </h3>
+
+                <span class="related-posts__action" aria-hidden="true">
+                  {post.format === "vlog" ? "Watch" : "Discover"}
+                  <span>&nearr;</span>
+                </span>
+              </a>
+            </article>
+        );
+        })}
+      </div>
+    </section>
+  )
+}

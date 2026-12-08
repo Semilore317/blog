@@ -9,6 +9,11 @@ export type ArticlePreviewData = {
   cover: Extract<Media, { type: "image" }>;
 };
 
+export type AdjacentPosts = {
+  previous: Post | null;
+  next: Post | null;
+};
+
 export class PostService {
   private readonly entries: readonly CollectionEntry<"posts">[];
   private readonly mediaService: MediaService;
@@ -58,5 +63,43 @@ export class PostService {
       post,
       cover: this.mediaService.getImageById(post.cover),
     }));
+  }
+
+  public getAdjacentPosts(postId: string): AdjacentPosts {
+    const posts = this.getPublishedPosts();
+
+    const index = posts.findIndex((post) => post.id === postId);
+
+    if (index === -1) throw new Error(`Published post not found: ${postId}`);
+
+    return {
+      previous: posts[index + 1] ?? null,
+      next: posts[index - 1] ?? null,
+    };
+  }
+  public getRelatedPosts(post: Post): ArticlePreviewData[] {
+    const publishedPosts = new Map(
+      this.getPublishedPosts().map((publishedPost) => [
+        publishedPost.id,
+        publishedPost,
+      ]),
+    );
+
+    const relatedPosts: ArticlePreviewData[] = [];
+
+    for (const relatedId of post.relatedPosts) {
+      const relatedPost = publishedPosts.get(relatedId);
+
+      if (!relatedPost) {
+        continue;
+      }
+
+      relatedPosts.push({
+        post: relatedPost,
+        cover: this.mediaService.getImageById(relatedPost.cover),
+      });
+    }
+
+    return relatedPosts;
   }
 }
