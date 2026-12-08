@@ -1,9 +1,8 @@
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 
 import type { Media } from "../schemas/media";
 import type { Post } from "../schemas/posts";
 import { MediaService } from "./media-service";
-import { ZodFirstPartyTypeKind } from "astro:schema";
 
 export type ArticlePreviewData = {
   post: Post;
@@ -11,12 +10,19 @@ export type ArticlePreviewData = {
 };
 
 export class PostService {
-  private readonly posts: readonly Post[];
+  private readonly entries: readonly CollectionEntry<"posts">[];
   private readonly mediaService: MediaService;
 
-  private constructor(posts: readonly Post[], mediaService: MediaService) {
-    this.posts = posts;
+  private constructor(
+    entries: readonly CollectionEntry<"posts">[],
+    mediaService: MediaService,
+  ) {
+    this.entries = entries;
     this.mediaService = mediaService;
+  }
+
+  public getHeroImage(post: Post): Extract<Media, { type: "image" }> {
+    return this.mediaService.getImageById(post.hero ?? post.cover);
   }
 
   public static async create(): Promise<PostService> {
@@ -25,24 +31,26 @@ export class PostService {
       MediaService.create(),
     ]);
 
-    return new PostService(
-      entries.map((entry) => entry.data),
-      mediaService,
-    );
+    return new PostService(entries, mediaService);
+  }
+
+  public getPublishedEntries(
+    category?: Post["category"],
+  ): CollectionEntry<"posts">[] {
+    return this.entries
+      .filter(
+        ({ data }) =>
+          data.status === "published" &&
+          (!category || data.category === category),
+      )
+      .sort(
+        (first, second) =>
+          second.data.publishedAt.getTime() - first.data.publishedAt.getTime(),
+      );
   }
 
   public getPublishedPosts(category?: Post["category"]): Post[] {
-    return this.posts
-      .filter((post) => {
-        return (
-          post.status === "published" &&
-          (!category || post.category === category)
-        );
-      })
-      .sort(
-        (first, second) =>
-          second.publishedAt.getTime() - first.publishedAt.getTime(),
-      );
+    return this.getPublishedEntries(category).map((entry) => entry.data);
   }
 
   public getArticlePreviews(category?: Post["category"]): ArticlePreviewData[] {

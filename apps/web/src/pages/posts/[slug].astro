@@ -1,0 +1,101 @@
+---
+import "./post.scss";
+
+import { render, type CollectionEntry } from "astro:content";
+import type { GetStaticPaths } from "astro";
+
+import TableOfContents from "@/components/astro/table-of-contents/TableOfContents.astro";
+import PublicationLayout from "@/layouts/PublicationLayout.astro";
+import { PostService } from "@/content/services/post-service";
+import type { Media } from "@/content/schemas/media";
+
+export const getStaticPaths = (async () => {
+  const postService = await PostService.create();
+
+  return postService.getPublishedEntries().map((entry) => ({
+    params: {
+      slug: entry.data.slug,
+    },
+    props: {
+      entry,
+      hero: postService.getHeroImage(entry.data),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: CollectionEntry<"posts">;
+  hero: Extract<Media, { type: "image" }>;
+}
+
+const { entry, hero } = Astro.props;
+
+const post = entry.data;
+const heroVariant = hero.variants[0];
+
+const { Content, headings } = await render(entry);
+
+const showTableOfContents =
+  post.tableOfContents &&
+  headings.some((heading) => heading.depth >= 2 && heading.depth <= 4);
+
+const formattedDate = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+}).format(post.publishedAt);
+---
+
+<PublicationLayout title={post.title} description={post.description}>
+  <article class="post" data-code-theme={post.codeTheme}>
+    <div class="post__hero">
+      <img
+        src={heroVariant.path}
+        alt={hero.alternativeText}
+        width={heroVariant.dimensions.width}
+        height={heroVariant.dimensions.height}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+
+    <div class="post__panel">
+      <header class="post__header">
+        <nav class="post__breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Posts</a>
+
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{post.title}</span>
+        </nav>
+
+        <h1 class="post__title">{post.title}</h1>
+
+        <div class="post__metadata">
+          <span>{post.category}</span>
+          <span aria-hidden="true">·</span>
+
+          <time datetime={post.publishedAt.toISOString()}>{formattedDate}</time>
+        </div>
+      </header>
+
+      <div
+        class:list={[
+          "post__reading-grid",
+          {
+            "post__reading-grid--with-toc": showTableOfContents,
+          },
+        ]}
+      >
+      {
+        showTableOfContents && (
+          <TableOfContents headings={headings}/>
+        )
+      }
+        <div class="post__body">
+          <Content />
+        </div>
+      </div>
+    </div>
+  </article>
+</PublicationLayout>

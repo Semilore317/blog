@@ -1,0 +1,66 @@
+@use "../../../styles/abstracts/breakpoints";
+
+.table-of-contents{
+  align-self: start;
+  min-width: 0;
+
+  padding-block: 12px;
+
+  border-top: 1px solid var(--color-divider);
+
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+
+  summary{
+    cursor: pointer;
+
+    font-weight: var(--font-weight-medium);
+  }
+
+  ol{
+    margin-block-start: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li{
+    margin-bottom: 0.4rem;
+
+    &[data-depth="3"]{
+      padding-inline-start:1rem ;
+    }
+
+    &[data-depth="4"]{
+      padding-inline-start: 2rem;
+    }
+  }
+
+  a{
+    display: block;
+    padding-block: 3px;
+
+    color: inherit;
+    opacity: 0.75;
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current="location"]{
+      opacity: 1;
+    }
+
+    &[aria-current="location"]{
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  @include breakpoints.desktop{
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + 2rem);
+
+    max-height: calc(100vh - var(--header-height) - 4rem);
+    overflow-y: auto;
+
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

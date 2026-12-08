@@ -1,0 +1,38 @@
+---
+import type { MarkdownHeading } from "astro";
+import "./table-of-contents.scss";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+
+const sections = headings.filter(
+  (heading) => heading.depth >= 2 && heading.depth <= 4,
+);
+---
+
+{sections.length > 0 && (
+  <aside class="table-of-contents">
+    <details open>
+      <summary>On this page</summary>
+
+      <nav aria-label="Table of contents">
+        <ol>
+          {sections.map((heading) => (
+            <li data-depth={heading.depth}>
+                <a href={`#${heading.slug}`}>
+                  {heading.text}
+                </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  </aside>
+)}
+
+<script>
+  import "./table-of-contents";
+</script>
