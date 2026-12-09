@@ -1,3 +1,6 @@
+# Generated private publication artifacts
+/apps/web/artifacts/
+
 # Typescript/Astro
 node_modules/
 dist/

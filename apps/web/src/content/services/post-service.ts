@@ -54,6 +54,10 @@ export class PostService {
       );
   }
 
+  public getAllPosts(): Post[]{
+    return this.entries.map((entry) => entry.data);
+  }
+
   public getPublishedPosts(category?: Post["category"]): Post[] {
     return this.getPublishedEntries(category).map((entry) => entry.data);
   }

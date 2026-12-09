@@ -1,7 +1,11 @@
 ---
+import { resolve } from "node:path";
+
 import PublicationLayout from "@/layouts/PublicationLayout.astro";
 import ArticlePreview from "@/components/astro/article-preview/ArticlePreview.astro";
 
+import { PostManifestBuilder } from "@/content/manifests/post-manifest";
+import { PostManifestWriter } from "@/content/manifests/post-manifest-writer";
 import { validateContent } from "../content/validation/validate-content";
 import { PostService } from "@/content/services/post-service";
 
@@ -10,9 +14,23 @@ import "./index.scss";
 await validateContent();
 
 const postService = await PostService.create();
+
+if(import.meta.env.PROD){
+  const builder = new PostManifestBuilder(
+    postService.getAllPosts(),
+  );
+
+  const manifest = builder.build();
+
+  const writer = new PostManifestWriter(
+    resolve(process.cwd(), "artifacts/post-manifest.json"),
+  );
+
+  await writer.write(manifest);
+}
+
 const previews = postService.getArticlePreviews();
 ---
-
 
 <PublicationLayout title="Posts">
   <section class="writing">
