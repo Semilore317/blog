@@ -1,0 +1,46 @@
+{
+  "id": "e5fafc17-0ef7-485d-8a5d-f30ba177d577",
+  "type": "video",
+  "source": "Locally generated FFmpeg test pattern",
+  "version": 1,
+  "alternativeText": "An animated multicoloured video test pattern",
+  "caption": "Native video playback demonstration.",
+  "rights": "Original test fixture",
+  "galleryVisible": false,
+  "dimensions": {
+    "width": 640,
+    "height": 360
+  },
+  "durationSeconds": 5,
+  "variants": [
+    {
+      "delivery": "progressive",
+      "format": "mp4",
+      "path": "/fixtures/videos/playback-test.mp4",
+      "dimensions": {
+        "width": 640,
+        "height": 360
+      },
+      "sizeBytes": 467883
+    }
+  ],
+  "poster": {
+    "path": "/fixtures/videos/playback-test.webp",
+    "format": "webp",
+    "dimensions": {
+      "width": 640,
+      "height": 360
+    },
+    "sizeBytes": 7744
+  },
+  "containsSpeech": false,
+  "captionTracks": [
+    {
+      "path": "/fixtures/videos/playback-test.vtt",
+      "language": "en",
+      "label": "English",
+      "format": "vtt",
+      "default": true
+    }
+  ]
+}

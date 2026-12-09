@@ -5,12 +5,14 @@ import "katex/dist/katex.min.css";
 import { render, type CollectionEntry } from "astro:content";
 import type { GetStaticPaths } from "astro";
 
+import Gallery from "@/components/astro/technical/gallery/Gallery.astro";
 import Callout from "@/components/astro/technical/callout/Callout.astro";
 import Figure from "@/components/astro/technical/figure/Figure.astro";
 import RelatedPosts from "@/components/astro/related-posts/RelatedPosts.astro";
 import PostNavigation from "@/components/astro/post-navigation/PostNavigation.astro";
 import TableOfContents from "@/components/astro/table-of-contents/TableOfContents.astro";
 import PublicationLayout from "@/layouts/PublicationLayout.astro";
+import Video from "@/components/astro/technical/video/Video.astro";
 
 import {
   PostService,
@@ -52,7 +54,9 @@ const { Content, headings } = await render(entry);
 
 const editorialComponents = {
   Callout,
-   Figure
+  Figure,
+  Video,
+  Gallery,
 };
 
 const showTableOfContents =
@@ -110,11 +114,15 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
         {showTableOfContents && <TableOfContents headings={headings} />}
         <div class="post__body article-content">
           <div class="code-theme-control" hidden>
-            <button type="button" class="code-theme-control__toggle" aria-pressed="false">
+            <button
+              type="button"
+              class="code-theme-control__toggle"
+              aria-pressed="false"
+            >
               Dark code theme
             </button>
           </div>
-          <Content components={editorialComponents}/>
+          <Content components={editorialComponents} />
         </div>
       </div>
       <PostNavigation adjacentPosts={adjacentPosts} />
@@ -122,7 +130,6 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
     </div>
   </article>
 </PublicationLayout>
-
 
 <script>
   import "@/scripts/code-block";

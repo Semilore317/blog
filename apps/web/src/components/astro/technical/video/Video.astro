@@ -1,0 +1,62 @@
+---
+import "./video.scss";
+
+import { MediaService } from "@/content/services/media-service";
+
+interface Props {
+  mediaId: string;
+  caption?: string;
+}
+
+const { mediaId, caption } = Astro.props;
+
+const mediaService = await MediaService.create();
+const video = mediaService.getVideoById(mediaId);
+
+const variant = video.variants.find(
+  (variant) => variant.delivery === "progressive",
+);
+
+if (!variant) {
+  throw new Error(`Video ${mediaId} has no progressive playback variant`);
+}
+
+const resolvedCaption = caption ?? video.caption;
+---
+
+<figure class="article-video">
+  <video
+    controls
+    playsinline
+    preload="none"
+    poster={video.poster.path}
+    width={video.dimensions.width}
+    height={video.dimensions.height}
+    aria-label={video.alternativeText}
+  >
+    <source src={variant.path} type="video/mp4" />
+    {video.captionTracks.map((track) => (
+      <track
+        kind="captions"
+        src={track.path}
+        srclang={track.language}
+        label={track.label}
+        default={track.default}
+      />
+    ))}
+    Your browser does not support embedded video.
+    <a href={variant.path}>Download the video.</a>
+  </video>
+
+  {(resolvedCaption || video.attribution) && (
+    <figcaption class="article-video__caption">
+      {resolvedCaption && <span>{resolvedCaption}</span>}
+
+      {video.attribution && (
+        <span class="article-video__attribution">
+          {video.attribution}
+        </span>
+      )}
+    </figcaption>
+  )}
+</figure>

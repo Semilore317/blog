@@ -32,4 +32,13 @@ export class MediaService {
 
     return media;
   }
+
+  public getVideoById(id: string): Extract<Media, {type: "video"}>{
+    const media = this.getById(id);
+
+    if(media.type !== "video")
+      throw new Error(`Media ${id} is not a video`);
+
+    return media;
+  }
 }

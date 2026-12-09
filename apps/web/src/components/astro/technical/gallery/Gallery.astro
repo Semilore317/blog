@@ -1,0 +1,33 @@
+---
+import "./gallery.scss";
+
+import Figure from "../figure/Figure.astro";
+
+interface Props{
+  mediaIds: string[];
+  caption?: string;
+}
+
+const { mediaIds, caption } = Astro.props;
+
+if(mediaIds.length === 0)
+  throw new Error("A gallery requires at least one image");
+---
+
+<div
+  class="article-gallery"
+  role="group"
+  aria-label={caption ?? "Image gallery"}
+>
+  <div class="article-gallery__grid">
+    {mediaIds.map((mediaId) => (
+      <Figure mediaId={mediaId}/>
+    ))}
+  </div>
+
+  {caption && (
+    <p class="article-gallery__caption">
+      {caption}
+    </p>
+  )}
+</div>
