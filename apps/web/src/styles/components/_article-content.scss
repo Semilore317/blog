@@ -1,127 +1,143 @@
-:not(pre) > code {
-  padding: 0.15em 0.35em;
+.article-content {
+  :not(pre) > code {
+    padding: 0.15em 0.35em;
 
-  background: rgba(0, 0, 0, 0.06);
-  border-radius: 3px;
+    background: rgba(0, 0, 0, 0.06);
+    border-radius: 3px;
 
-  font-size: 0.85em;
-  overflow-wrap: anywhere;
-}
-
-blockquote{
-  margin-inline: 0;
-  padding-block: 0.4em;
-  padding-inline-start: 1.25em;
-
-  border-inline-start: 2px solid var(--color-border);
-
-  p{
-    margin: 0;
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
   }
 
-  p + p {
-    margin-block-start: 0.8em;
-  }
-}
-
-table{
-  border-collapse: collapse;
-
-  font-size: 0.9em;
-  font-variant-numeric: tabular-nums;
-
-  min-width: 100%;
-  width: max-content;
-}
-
-th,
-td{
-  padding: 0.75em 1em;
-
-  border-block-end: 1px solid var(--color-border);
-  vertical-align: top;
-}
-
-th{
-  font-weight: var(--font-weight-medium);
-  text-align: start;
-
-  border-block-end-color: currentColor;
-}
-
-th:first-child,
-td:first-child{
-  padding-inline-start: 0;
-}
-
-th:last-child,
-td:last-child{
-  padding-inline-end: 0;
-}
-
-.footnotes{
-  margin-block-start: 3em;
-  margin-block-end: 3rem;
-  padding-block-start: 1.25em;
-
-  border-block-start: 1px solid rgba(0,0,0,0.2);
-
-  font-size: 0.85em;
-  line-height: 1.65;
-  letter-spacing: normal;
-
-  h2 {
-    margin: 0 0 1rem;
-
-    font-size: 0.85rem;
-    font-weight: var(--font-weight-medium);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  ol{
-    margin: 0;
+  blockquote {
+    margin-inline: 0;
+    padding-block: 0.4em;
     padding-inline-start: 1.25em;
-  }
 
-  li{
-    padding-inline-start: 0.25em;
+    border-inline-start: 2px solid var(--color-border);
 
-    p{
+    p {
       margin: 0;
     }
-  }
 
-  li + li {
-    margin-block-start: 0.75em;
-  }
-
-  [data-footnote-backref]{
-    margin-inline-start: 0.4em;
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
+    p + p {
+      margin-block-start: 0.8em;
     }
   }
-}
 
+  table {
+    border-collapse: collapse;
 
-sup{
-  font-size: 0.7em;
-}
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
 
-[data-footnote-backref]{
-  margin-inline-start: 0.4em;
-}
+    min-width: 100%;
+    width: max-content;
+  }
 
-pre {
-  max-width: 100%;
-  overflow-x: auto;
-  white-space: pre;
-}
+  th,
+  td {
+    padding: 0.75em 1em;
 
-pre code {
-  overflow-wrap: normal;
-  word-break: normal;
+    border-block-end: 1px solid var(--color-border);
+    vertical-align: top;
+  }
+
+  th {
+    font-weight: var(--font-weight-medium);
+    text-align: start;
+
+    border-block-end-color: currentColor;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-inline-start: 0;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-inline-end: 0;
+  }
+
+  .footnotes {
+    margin-block-start: 3em;
+    margin-block-end: 3rem;
+    padding-block-start: 1.25em;
+
+    border-block-start: 1px solid rgba(0, 0, 0, 0.2);
+
+    font-size: 0.85em;
+    line-height: 1.65;
+    letter-spacing: normal;
+
+    h2 {
+      margin: 0 0 1rem;
+
+      font-size: 0.85rem;
+      font-weight: var(--font-weight-medium);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    ol {
+      margin: 0;
+      padding-inline-start: 1.25em;
+    }
+
+    li {
+      padding-inline-start: 0.25em;
+
+      p {
+        margin: 0;
+      }
+    }
+
+    li + li {
+      margin-block-start: 0.75em;
+    }
+
+    [data-footnote-backref] {
+      margin-inline-start: 0.4em;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  sup {
+    font-size: 0.7em;
+  }
+
+  [data-footnote-backref] {
+    margin-inline-start: 0.4em;
+  }
+
+  pre {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  pre code {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .katex{
+    font-size: 1.05em;
+    letter-spacing: normal;
+  }
+
+  .katex-display{
+    max-width: 100%;
+
+    margin-block: 1.5em;
+    padding-block: 0.5em;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
 }
