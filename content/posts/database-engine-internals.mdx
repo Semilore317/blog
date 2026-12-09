@@ -13,6 +13,23 @@ relatedPosts: []
 format: "article"
 status: "published"
 ---
+## Callout examples
+
+<Callout variant="note">
+  The storage engine uses **fixed-size pages**  throughout its implementation
+</Callout>
+
+<Callout variant="tip">
+  Measure cache performance before increasing the buffer pool size.
+</Callout>
+
+<Callout variant="warning">
+  Changing the page size invalidates existing database files.
+</Callout>
+
+<Callout variant="important">
+  Writes must be flushed before acknowledging a durable tranaction.
+</Callout>
 
 *Development fixture — not a finished article.*
 
@@ -103,7 +120,6 @@ The optimization process involves:
 - Cache locality.
 - Concurrency overhead.
 
-### Footnotes
 
 Benchmark results depend on the execution environment.[^benchmark]
 
@@ -114,3 +130,14 @@ Benchmark results depend on the execution environment.[^benchmark]
 
 Normal article prose should remain readable after tables,
 code blocks, quotations and other technical content.
+
+
+## Figure example
+The following image demonstrates how registered media
+can be embedded within an article
+
+<Figure
+  mediaId="6f5fbf0e-01d4-4b6d-b252-1ed424fb3ea7"
+  caption="Representatitve storage hardware"
+  size="medium"
+/>

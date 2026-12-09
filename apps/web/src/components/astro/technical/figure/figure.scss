@@ -1,0 +1,43 @@
+.article-figure{
+  margin-inline: 0;
+  margin-block: 2rem;
+
+  img{
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+  }
+
+  &__caption{
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    margin-block-start: 0.75rem;
+
+    font-size: 0.8em;
+    line-height: 1.5;
+    letter-spacing: normal;
+  }
+
+  &__attribution{
+    font-size: 0.85em;
+    opacity: 0.75;
+  }
+
+  &--small{
+    max-width: 320px;
+  }
+
+  &--medium{
+    max-width: 520px;
+  }
+
+  &--full{
+    max-width: 100%;
+  }
+}

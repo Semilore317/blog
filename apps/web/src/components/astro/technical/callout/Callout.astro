@@ -1,0 +1,31 @@
+---
+import "./callout.scss";
+
+type CalloutVariant =  "note" | "tip" | "warning" | "important";
+
+interface Props{
+  variant?: CalloutVariant;
+  title?: string;
+}
+
+const { variant = "note", title } = Astro.props;
+
+const labels: Record<CalloutVariant, string> = {
+  note: "Note",
+  tip: "Tip",
+  warning: "Warning",
+  important: "Important",
+};
+
+const label = title ?? labels[variant];
+---
+
+<aside class:list={["callout", `callout--${variant}`]}>
+  <div class="callout__title">
+    {label}
+  </div>
+
+  <div class="callout__body">
+    <slot/>
+  </div>
+</aside>

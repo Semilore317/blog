@@ -1,0 +1,48 @@
+.callout {
+  --callout-accent: #575279;
+
+  padding: 1rem 1.25rem;
+
+  border-inline-start: 3px solid var(--callout-accent);
+  background: rgba(0,0,0,0.025);
+
+  &--note{
+    --callout-accent: #585279;
+  }
+
+  &--tip{
+    --callout-accent: #427354;
+  }
+
+  &--warning{
+    --callout-accent: #946522;
+  }
+
+  &--important{
+    --callout-accent: #9d4052;
+  }
+
+  &__title{
+    margin-block-end: 0.5rem;
+
+    color: var(--callout-accent);
+
+    font-size: 0.8em;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.02em;
+  }
+
+  &__body{
+    > :first-child{
+      margin-block-start: 0;
+    }
+
+    > :last-child{
+      margin-block-end: 0;
+    }
+
+    > * + *{
+      margin-block-start: 0.75em;
+    }
+  }
+}

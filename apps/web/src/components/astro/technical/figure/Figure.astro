@@ -1,0 +1,42 @@
+---
+import "./figure.scss";
+
+import { MediaService } from "@/content/services/media-service";
+
+type FigureSize = "small" | "medium" | "full";
+
+interface Props {
+  mediaId: string;
+  caption?: string;
+  size?: FigureSize;
+}
+
+const { mediaId, caption, size = "full" } = Astro.props;
+
+const mediaService = await MediaService.create();
+const image = mediaService.getImageById(mediaId);
+
+const variant = image.variants[0];
+const resolvedCaption = caption ?? image.caption;
+---
+
+<figure class:list={["article-figure", `article-figure--${size}`]}>
+  <img
+    src={variant.path}
+    alt={image.alternativeText}
+    width={variant.dimensions.width}
+    height={variant.dimensions.height}
+    loading="lazy"
+    decoding="async"
+  />
+
+  {(resolvedCaption || image.attribution) && (
+    <figcaption class="article-figure__caption">
+      {resolvedCaption && <span>{resolvedCaption}</span>}
+
+      {image.attribution && (
+        <span class="article-figure__attribution">{image.attribution}</span>
+      )}
+    </figcaption>
+  )}
+</figure>
