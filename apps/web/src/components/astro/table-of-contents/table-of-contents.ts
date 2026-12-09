@@ -11,7 +11,6 @@ class TableOfContentsController {
       .map((link) => document.getElementById(link.hash.slice(1)))
       .filter((heading): heading is HTMLElement => heading !== null);
 
-    this.initializeDisclosure();
     this.bindEvents();
     this.updateActiveSection();
   }

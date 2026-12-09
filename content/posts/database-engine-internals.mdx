@@ -48,3 +48,69 @@ int main() {
 
 The example above is temporary content for evaluating
 syntax highlighting and code block presentation.
+
+
+## Technical content verification
+
+The following examples exercise the publication's technical
+writing capabilities. All benchmark data is synthetic
+
+### Inline formatting
+The `StorageEngine` class exposes a `read_page()` method.
+
+A **page** is a fixed-size unit of storage, while a *record*
+represents a individual data entry.
+
+Refer to the [SQLite documentation](https://sqlite.org/docs.html)
+for further reading.
+
+### Page offsets
+
+```cpp
+#include <cstdint>
+
+constexpr  std::uint64_t page_size = 4096;
+
+std::uint64_t page_offset(std::uint64_t page_id){
+  return page_id * page_size;
+}
+```
+### Terminal output
+
+```text
+$ ./storage-benchmark --iterations 1000
+Running benchmark...
+Pages read: 1000
+Status: complete
+```
+
+
+### Benchmark results
+
+| Storage strategy | Mean latency | Throughput |
+| --- | ---: | ---: |
+| Direct reads | 120 ms | 8.3 op/s |
+| Buffered reads | 45 ms | 22.2 op/s |
+| Concurrent reads | 18 ms | 55.6 op/s |
+
+### Storage considerations
+> Meausure the behaviour of a system before attempting
+> to optimize it.
+
+The optimization process involves:
+- Memory consumption.
+- Disk access patterns.
+- Cache locality.
+- Concurrency overhead.
+
+### Footnotes
+
+Benchmark results depend on the execution environment.[^benchmark]
+
+[^benchmark]: These figures are synthetic and do not represent
+  measurements from a real database engine.
+
+### Final observations
+
+Normal article prose should remain readable after tables,
+code blocks, quotations and other technical content.

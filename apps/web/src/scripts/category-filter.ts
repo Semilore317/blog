@@ -7,7 +7,7 @@ class CategoryFilterController {
   private readonly articles: HTMLElement[];
   private readonly emptyState: HTMLElement | null;
 
-  constructor(private readonly container: HTMLElement) {
+  constructor(container: HTMLElement) {
     this.buttons = Array.from(
       container.querySelectorAll<HTMLButtonElement>(
         ".writing__filters button[data-category]",
