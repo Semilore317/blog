@@ -100,6 +100,11 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
       >
         {showTableOfContents && <TableOfContents headings={headings} />}
         <div class="post__body article-content">
+          <div class="code-theme-control" hidden>
+            <button type="button" class="code-theme-control__toggle" aria-pressed="false">
+              Dark code theme
+            </button>
+          </div>
           <Content />
         </div>
       </div>
@@ -108,3 +113,9 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
     </div>
   </article>
 </PublicationLayout>
+
+
+<script>
+  import "@/scripts/code-block";
+  import "@/scripts/code-theme";
+</script>
