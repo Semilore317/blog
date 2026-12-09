@@ -14,7 +14,6 @@ export default defineConfig({
         allow: [
           fileURLToPath(new URL(".", import.meta.url)),
           fileURLToPath(new URL("../../conent", import.meta.url)),
-          fileURLToPath(new URL("../../node_modules/katex", import.meta.url)),
         ],
       },
     },
