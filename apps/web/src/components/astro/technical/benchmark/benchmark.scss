@@ -1,0 +1,61 @@
+.article-benchmark{
+  margin: 2em 0;
+  padding: 1.5rem;
+
+  border: 1px solid var(--color-border);
+
+  &__header{
+    margin-block-end: 1.5rem;
+
+    h4{
+      margin: 0;
+      font-weight: var(--font-weight-medium);
+    }
+  }
+
+  &__preference{
+    font-size: 0.75em;
+    opacity: 0.65;
+  }
+
+  &__entries{
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  &__label{
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+
+    margin-block-end: 0.4rem;
+
+    font-size: 0.85em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__bar{
+    display: block;
+
+    width: 100%;
+    height: 12px;
+  }
+
+  &__track{
+    fill: currentColor;
+    opacity: 0.08;
+  }
+
+  &__fill{
+    fill: currentColor;
+    opacity: 0.75;
+  }
+
+  &__caption{
+    margin-block-start: 1.25rem;
+
+    font-size: 0.85em;
+    line-height: 1.5;
+    opacity: 0.7;
+  }
+}
