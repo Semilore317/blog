@@ -1,0 +1,48 @@
+---
+import Demo from "@/components/astro/technical/demo/Demo.astro";
+---
+
+<Demo
+  title="Cache latency simulator"
+  caption="Illustrative latency values, not measured benchmark results."
+>
+  <cache-latency>
+    <div class="demo-fallback">
+      <p>Cache access latency: 0.1 ms</p>
+      <p>Disk access latency: 10 ms</p>
+      <p>Cache hit rate: 80%</p>
+
+      <p>
+        Expected access latency:
+        <strong>2.08 ms</strong>
+      </p>
+
+      <noscript>Enable JavaScript to adjust the cache hit rate.</noscript>
+    </div>
+  </cache-latency>
+</Demo>
+
+<script>
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) {
+        return;
+      }
+
+      observer.disconnect();
+
+      void import("@/components/lit/cache-latency/cache-latency").catch(
+        (error) => {
+          console.error("Failed to load cache simulator", error);
+        },
+      );
+    },
+    {
+      rootMargin: "200px",
+    },
+  );
+
+  document
+    .querySelectorAll("cache-latency")
+    .forEach((element) => observer.observe(element));
+</script>

@@ -4,8 +4,8 @@ import "katex/dist/katex.min.css";
 
 import { render, type CollectionEntry } from "astro:content";
 import type { GetStaticPaths } from "astro";
-
-import Benchmark  from "@/components/astro/technical/benchmark/Benchmark.astro";
+import CacheLatencyDemo from "@/components/lit/cache-latency/CacheLatencyDemo.astro";
+import Benchmark from "@/components/astro/technical/benchmark/Benchmark.astro";
 import Gallery from "@/components/astro/technical/gallery/Gallery.astro";
 import Callout from "@/components/astro/technical/callout/Callout.astro";
 import Figure from "@/components/astro/technical/figure/Figure.astro";
@@ -58,7 +58,8 @@ const editorialComponents = {
   Figure,
   Video,
   Gallery,
-  Benchmark
+  Benchmark,
+  CacheLatencyDemo,
 };
 
 const showTableOfContents =

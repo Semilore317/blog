@@ -1,0 +1,27 @@
+---
+import "./demo.scss";
+
+interface Props{
+  title: string;
+  caption?: string;
+}
+
+const { title, caption } = Astro.props;
+---
+
+<figure class="article-demo">
+  <header class="article-demo__header">
+    <span>Interactive demonstration</span>
+    <h4>{title}</h4>
+  </header>
+
+  <div class="article-demo__content">
+    <slot />
+  </div>
+
+  {caption && (
+    <figcaption class="article-demo__caption">
+      {caption}
+    </figcaption>
+   )}
+</figure>

@@ -1,0 +1,68 @@
+:host {
+  display: block;
+}
+
+.simulator {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.parameters {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+
+  output {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input {
+    grid-column: 1 / -1;
+
+    width: 100%;
+    margin: 0;
+
+    accent-color: currentColor;
+    cursor: pointer;
+  }
+}
+
+.distribution {
+  height: 12px;
+  background: rgba(0, 0, 0, 0.08);
+
+  &__hits{
+    height: 100%;
+    background: currentColor;
+    opacity: 0.75;
+  }
+}
+
+.result{
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--color-border);
+
+  span{
+    font-size: 0.85rem;
+  }
+
+  strong{
+    font-size: 2rem;
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+}
