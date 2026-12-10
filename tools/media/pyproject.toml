@@ -1,0 +1,50 @@
+[project]
+name = "blog-media"
+version = "0.1.0"
+description = "Media processing and publishing tools for my personal blog"
+authors = [
+    { name = "Abraham Bankole", email = "abraham.o.bankole@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "typer>=0.29.3",
+]
+
+[project.scripts]
+blog-media = "blog_media.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.16,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "I",
+  "UP",
+  "B",
+  "SIM",
+  "ANN",
+  "RUF",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pyright]
+pythonVersion = "3.13"
+typeCheckingMode = "strict"
+include = ["src"]

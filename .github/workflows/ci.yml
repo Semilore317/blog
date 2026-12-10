@@ -73,3 +73,49 @@ jobs:
         run: |
           grep -q 'data:image/svg+xml' \
             dist/posts/database-engine-internals/index.html
+  media:
+    name: Media Tooling Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    defaults:
+      run:
+        working-directory: tools/media
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.16"
+          enable-cache: true
+          cache-dependency-glob: tools/media/uv.lock
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run --locked ruff check src
+
+      - name: Check formatting
+        run: uv run --locked ruff format --check-src
+
+      - name: Type check
+        run: uv run --locked pyright
+
+      - name: Verify CLI
+        run: |
+          uv run --locked blog-media --help
+          uv run --locked blog-media version
