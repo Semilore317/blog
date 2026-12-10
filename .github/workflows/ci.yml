@@ -68,3 +68,8 @@ jobs:
 
       - name: Build frontend
         run: bun run build
+
+      - name: Verify rendered Mermaid diagram
+        run: |
+          grep -q 'data:image/svg+xml' \
+            dist/posts/database-engine-internals/index.html
