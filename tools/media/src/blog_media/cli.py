@@ -1,6 +1,10 @@
 from importlib.metadata import version as package_version
+from pathlib import Path
+from typing import Annotated
 
 import typer
+
+from blog_media.hashing import AssetHasher
 
 app = typer.Typer(
     name="blog-media",
@@ -19,6 +23,23 @@ def root() -> None:
 def version() -> None:
     """Display the installed CLI version."""
     typer.echo(package_version("blog-media"))
+
+
+@app.command()
+def hash(
+    source: Annotated[
+        Path,
+        typer.Argument(
+            exists=True,
+            file_okay=True,
+            dir_okay=False,
+            readable=True,
+            help="File whose SHA-256 digest should be calculated.",
+        ),
+    ],
+) -> None:
+    """Calculate the SHA-256 digest of a file."""
+    typer.echo(AssetHasher.hash_file(source))
 
 
 def main() -> None:
