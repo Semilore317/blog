@@ -210,3 +210,20 @@ $$
 />
 
 <CacheLatencyDemo />
+
+## Database architecture
+
+```mermaid
+flowchart TD
+  accTitle: Database query processing pipeline
+  accDescr: Queries pass through parsing, optimization and execution before accessing storage.
+
+  A[Query] --> B[Query Parser]
+  B --> C[Query Optimizer]
+  C --> D[Execution Engine]
+  D --> E[Storage Engine]
+  E --> F[(Database)]
+```
+The parser validates the query, the optimizer selects an
+execution plan, and the execution engine coordinates
+access to the underlying storage.
