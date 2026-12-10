@@ -227,3 +227,12 @@ flowchart TD
 The parser validates the query, the optimizer selects an
 execution plan, and the execution engine coordinates
 access to the underlying storage.
+
+
+```mermaid
+flowchart LR
+  A[Client] --> B[Query Engine]
+  B --> C[Buffer Pool]
+  C --> D[(Disk)]
+  C --> E[Page Cache]
+```

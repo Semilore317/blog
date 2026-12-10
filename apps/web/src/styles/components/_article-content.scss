@@ -140,4 +140,13 @@
     overflow-x: auto;
     overflow-y: hidden;
   }
+
+  img[id^="mermaid-"]{
+    display: block;
+
+    max-width: 100%;
+    height: auto;
+
+    margin: 2em auto;
+  }
 }

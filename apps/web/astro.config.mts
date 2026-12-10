@@ -11,6 +11,20 @@ import { isConstructorDeclaration } from "typescript";
 
 const mermaidOptions: NonNullable<Parameters<typeof rehypeMermaid>[0]> = {
   strategy: "img-svg",
+  mermaidConfig: {
+    theme: "base",
+    fontFamily: "Arial, sans-serif",
+    fontSize: 14,
+    themeVariables: {
+      primaryColor: "#D5D0CA",
+      primaryTextColor: "#151515",
+      primaryBorderColor: "#77736F",
+      secondaryColor: "#D0CBC5",
+      tertiaryColor: "#E0DCD7",
+      lineColor: "#555140",
+      background: "#D0CBC5",
+    },
+  },
 
   errorFallback: (element, _diagram, error) => {
     if (process.env.CI) {
@@ -46,7 +60,10 @@ export default defineConfig({
         rehypeWrapCodeBlocks,
       ],
     }),
-    syntaxHighlight: "shiki",
+    syntaxHighlight: {
+      type: "shiki",
+      excludeLangs: ["mermaid", "math"],
+    },
     shikiConfig: {
       themes: {
         light: "rose-pine-dawn",
