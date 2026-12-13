@@ -3,8 +3,8 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from blog_media.hashing import ProcessingRecipe
-from blog_media.images.formats import ImageFormat
+from blog_media.core.services.asset_hasher import ProcessingRecipe
+from blog_media.images.enums.image_format import ImageFormat
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,8 +1,8 @@
 """Plan responsive image derivatives"""
 
-from blog_media.images.dimensions import ImageDimensions
-from blog_media.images.formats import ImageFormat
-from blog_media.images.recipe import ImageRecipe
+from blog_media.images.config.image_recipe import ImageRecipe
+from blog_media.images.enums.image_format import ImageFormat
+from blog_media.images.models.image_dimensions import ImageDimensions
 
 
 class ImagePlanner:

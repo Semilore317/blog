@@ -4,8 +4,8 @@ from pathlib import Path
 
 from PIL import Image
 
-from blog_media.images.formats import ImageFormat
-from blog_media.images.recipe import ImageRecipe
+from blog_media.images.config.image_recipe import ImageRecipe
+from blog_media.images.enums.image_format import ImageFormat
 
 type EncoderOptions = dict[str, int | bool]
 

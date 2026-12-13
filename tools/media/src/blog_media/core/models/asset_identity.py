@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Self
 from uuid import UUID
 
-from blog_media.hashing import AssetHasher, ProcessingRecipe
+from blog_media.core.services.asset_hasher import AssetHasher, ProcessingRecipe
 
 
 @dataclass(frozen=True, slots=True)

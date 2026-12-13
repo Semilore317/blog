@@ -2,7 +2,7 @@
 
 from PIL import Image
 
-from blog_media.images.dimensions import ImageDimensions
+from blog_media.images.models.image_dimensions import ImageDimensions
 
 
 class ImageResizer:

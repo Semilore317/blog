@@ -4,7 +4,7 @@ from typing import Annotated
 
 import typer
 
-from blog_media.hashing import AssetHasher
+from blog_media.core.services.asset_hasher import AssetHasher
 
 app = typer.Typer(
     name="blog-media",
