@@ -1,6 +1,7 @@
 """Config for responsive image processing."""
 
 from dataclasses import dataclass
+from typing import ClassVar
 
 from blog_media.hashing import ProcessingRecipe
 from blog_media.images.formats import ImageFormat
@@ -8,6 +9,13 @@ from blog_media.images.formats import ImageFormat
 
 @dataclass(frozen=True, slots=True)
 class ImageRecipe:
+    AVIF_SPEED: ClassVar[int] = 6
+    WEBP_METHOD: ClassVar[int] = 4
+    JPEG_SUBSAMPLING: ClassVar[int] = 0
+    JPEG_OPTIMIZE: ClassVar[bool] = True
+    JPEG_PROGRESSIVE: ClassVar[bool] = True
+    PNG_COMPRESS_LEVEL: ClassVar[int] = 6
+
     widths: tuple[int, ...] = (
         480,
         768,
@@ -44,6 +52,14 @@ class ImageRecipe:
             "apply_exif_orientation": True,  # exchangeable image file format
             "strip_metadata": True,
             "resampling": "lanczos",
+            "avif_speed": self.AVIF_SPEED,
+            "webp_method": self.WEBP_METHOD,
+            "jpeg_subsampling": self.JPEG_SUBSAMPLING,
+            "jpeg_optimize": self.JPEG_OPTIMIZE,
+            "jpeg_progressive": self.JPEG_PROGRESSIVE,
+            "png_compress_level": self.PNG_COMPRESS_LEVEL,
+            "transparent_fallback": "png",
+            "dimensions_rounding": "half_up",
         }
 
     def _validate_widths(self) -> None:
