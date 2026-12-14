@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from blog_media.core.models.asset_identity import AssetIdentity
+from blog_media.core.services.asset_hasher import AssetHasher
 
 
 class AssetStaging:
@@ -35,4 +36,21 @@ class AssetStaging:
     ) -> Path:
         destination = self.destination(identity, relative_path)
         destination.parent.mkdir(parents=True, exist_ok=True)
+        return destination
+
+    def finalize(
+        self,
+        *,
+        temporary: Path,
+        identity: AssetIdentity,
+        relative_path: str,
+    ) -> Path:
+        destination = self.prepare(identity, relative_path)
+
+        try:
+            destination.hardlink_to(temporary)
+        except FileExistsError:
+            if AssetHasher.hash_file(temporary) != AssetHasher.hash_file(destination):
+                raise FileExistsError(f"Immutable asset conflict: {destination}") from None
+
         return destination

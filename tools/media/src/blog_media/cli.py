@@ -4,6 +4,7 @@ from typing import Annotated
 
 import typer
 
+from blog_media.commands.image_commands import app as image_app
 from blog_media.core.services.asset_hasher import AssetHasher
 
 app = typer.Typer(
@@ -11,6 +12,11 @@ app = typer.Typer(
     help="Media processing and publishing for the blog.",
     no_args_is_help=True,
     add_completion=False,
+)
+
+app.add_typer(
+    image_app,
+    name="image",
 )
 
 
