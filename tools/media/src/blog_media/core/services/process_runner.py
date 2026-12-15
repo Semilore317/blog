@@ -17,14 +17,24 @@ class ProcessRunner:
         if not arguments or not arguments[0]:
             raise ValueError("An executable must be specified")
 
-        return subprocess.run(
-            arguments,
-            # prevent the child from inheriting terminal input
-            # reads from stdin immediately return EOF, preventing
-            # interactive prompts from blocking the automated pipeline.
-            stdin=subprocess.DEVNULL,  # /dev/null
-            capture_output=True,
-            check=True,
-            timeout=timeout_seconds,
-            shell=False,
-        )
+        try:
+            return subprocess.run(
+                arguments,
+                # prevent the child from inheriting terminal input
+                # reads from stdin immediately return EOF, preventing
+                # interactive prompts from blocking the automated pipeline.
+                stdin=subprocess.DEVNULL,  # /dev/null
+                capture_output=True,
+                check=True,
+                timeout=timeout_seconds,
+                shell=False,
+            )
+        except subprocess.CalledProcessError as error:
+            diagnostic = error.stderr.decode(
+                "utf-8",
+                errors="replace",
+            ).strip()
+
+            error.add_note(f"Subprocess stderr:\n{diagnostic or '(empty)'}")
+
+            raise

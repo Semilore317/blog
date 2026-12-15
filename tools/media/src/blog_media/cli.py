@@ -5,6 +5,7 @@ from typing import Annotated
 import typer
 
 from blog_media.commands.image_commands import app as image_app
+from blog_media.commands.video_commands import app as video_app
 from blog_media.core.services.asset_hasher import AssetHasher
 
 app = typer.Typer(
@@ -18,6 +19,8 @@ app.add_typer(
     image_app,
     name="image",
 )
+app.add_typer(image_app, name="image")
+app.add_typer(video_app, name="video")
 
 
 @app.callback()
