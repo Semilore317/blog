@@ -60,7 +60,7 @@ class VideoRecipe:
             "audio_bit_rate": self.audio_bit_rate,
             "audio_sample_rate": self.audio_sample_rate,
             "adaptive_threshold_seconds": (self.adaptive_threshold_seconds),
-            "segment_duration_seconds": (self.adaptive_threshold_seconds),
+            "segment_duration_seconds": self.adaptive_threshold_seconds,
             "rendition_short_edges": list(self.rendition_short_edges),
             "allow_upscaling": False,
             "metadata_policy": "strip_source_metadata",
@@ -71,6 +71,8 @@ class VideoRecipe:
             "sample_aspect_ratio_policy": "normalize",
             "missing_sample_aspect_ratio": "assume_square",
             "frame_rate_policy": "constant_capped_average",
+            "progressive_encoder_revision": 1,
+            "scaling-filter": "lanczos",
         }
 
     def _validate_dimensions(self) -> None:
@@ -91,7 +93,7 @@ class VideoRecipe:
 
     def _validate_audio(self) -> None:
         self._require_positive_integer(
-            self.audio_bit_rate,
+            self.audio_sample_rate,
             "Audio bitrate",
         )
 
