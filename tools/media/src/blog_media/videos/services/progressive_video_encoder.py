@@ -8,6 +8,7 @@ from blog_media.videos.enums.video_delivery import VideoDelivery
 from blog_media.videos.models.encoding_progress import EncodingProgress
 from blog_media.videos.models.video_processing_plan import VideoProcessingPlan
 from blog_media.videos.services.ffmpeg_executor import FFmpegExecutor
+from blog_media.videos.services.video_encoding_arguments import VideoEncodingArguments
 
 
 class ProgressiveVideoEncoder:
@@ -60,60 +61,15 @@ class ProgressiveVideoEncoder:
         plan: VideoProcessingPlan,
         recipe: VideoRecipe,
     ) -> tuple[str, ...]:
-        rendition = plan.renditions[0]
-
-        width, height = rendition.dimensions.as_tuple()
-
-        rate = rendition.frame_rate
-        frame_rate = f"{rate.numerator}/{rate.denominator}"
-
-        video_filter = f"scale={width}:{height}:flags=lanczos,setsar=1,fps={frame_rate}"
-
-        audio_arguments: tuple[str, ...]
-
-        if plan.audio_stream_index is None:
-            audio_arguments = ("-an",)
-        else:
-            audio_arguments = (
-                "-map",
-                f"0:{plan.audio_stream_index}",
-                "-c:a",
-                recipe.AUDIO_ENCODER,
-                "-b:a",
-                str(recipe.audio_bit_rate),
-                "-ar",
-                str(recipe.audio_sample_rate),
-            )
-
         return (
-            "-n",
-            "-xerror",
-            "-protocol_whitelist",
-            "file",
-            "-autorotate",
-            "-i",
-            str(source),
-            "-map",
-            f"0:{plan.video_stream_index}",
-            *audio_arguments,
-            "-map_metadata",
-            "-1",
-            "-map_metadata:s",
-            "-1",
-            "-map_chapters",
-            "-1",
-            "-vf",
-            video_filter,
-            "-c:v",
-            recipe.VIDEO_ENCODER,
-            "-preset",
-            recipe.preset.value,
+            *VideoEncodingArguments.common(
+                source=source,
+                plan=plan,
+                rendition=plan.renditions[0],
+                recipe=recipe,
+            ),
             "-crf",
             str(recipe.crf),
-            "-pix_fmt",
-            recipe.PIXEL_FORMAT,
-            "-fps_mode",
-            "cfr",
             "-movflags",
             "+faststart",
             "-f",

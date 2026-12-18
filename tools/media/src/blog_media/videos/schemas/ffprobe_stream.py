@@ -11,6 +11,8 @@ class FFprobeStream(FFprobeSchema):
     index: int
     codec_type: str
     codec_name: str | None = None
+    codec_tag_string: str | None = None
+    extradata: str | None = None
 
     time_base: str | None = None
     duration_ts: int | None = None

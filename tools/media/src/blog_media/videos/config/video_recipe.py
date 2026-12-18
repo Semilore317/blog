@@ -14,6 +14,7 @@ class VideoRecipe:
     VIDEO_ENCODER: ClassVar[str] = "libx264"
     AUDIO_ENCODER: ClassVar[str] = "aac"
     PIXEL_FORMAT: ClassVar[str] = "yuv420p"
+    HLS_VIDEO_THREADS: ClassVar[int] = 1
 
     max_long_edge: int = 1920
     max_short_edge: int = 1080
@@ -60,7 +61,7 @@ class VideoRecipe:
             "audio_bit_rate": self.audio_bit_rate,
             "audio_sample_rate": self.audio_sample_rate,
             "adaptive_threshold_seconds": (self.adaptive_threshold_seconds),
-            "segment_duration_seconds": self.adaptive_threshold_seconds,
+            "segment_duration_seconds": self.segment_duration_seconds,
             "rendition_short_edges": list(self.rendition_short_edges),
             "allow_upscaling": False,
             "metadata_policy": "strip_source_metadata",
@@ -73,6 +74,12 @@ class VideoRecipe:
             "frame_rate_policy": "constant_capped_average",
             "progressive_encoder_revision": 1,
             "scaling-filter": "lanczos",
+            "hls_encoder_revision": 1,
+            "hls_segment_type": "fpm4",
+            "hls_max_bitrate_multiplier": 1.5,
+            "hls_buffer_duration_seconds": 2,
+            "hls_keyframe_policy": "aligned_closed_gop",
+            "hls_video_threads": self.HLS_VIDEO_THREADS,
         }
 
     def _validate_dimensions(self) -> None:
@@ -93,11 +100,14 @@ class VideoRecipe:
 
     def _validate_audio(self) -> None:
         self._require_positive_integer(
-            self.audio_sample_rate,
+            self.audio_bit_rate,
             "Audio bitrate",
         )
 
-        self._require_positive_integer(self.audio_bit_rate, "Audio sample rate")
+        self._require_positive_integer(
+            self.audio_sample_rate,
+            "Audio sample rate",
+        )
 
     def _validate_delivery(self) -> None:
         self._require_positive_integer(
