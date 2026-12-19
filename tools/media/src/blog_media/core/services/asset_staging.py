@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from blog_media.core.models.asset_identity import AssetIdentity
+from blog_media.core.models.staged_asset import StagedAsset
 from blog_media.core.services.asset_hasher import AssetHasher
 
 
@@ -54,3 +55,30 @@ class AssetStaging:
                 raise FileExistsError(f"Immutable asset conflict: {destination}") from None
 
         return destination
+
+    def finalize_asset(
+        self,
+        *,
+        temporary: Path,
+        identity: AssetIdentity,
+        relative_path: str,
+        content_type: str,
+    ) -> StagedAsset:
+        if temporary.is_symlink() or not temporary.is_file():
+            raise ValueError("Temporary asset must be a regular file")
+
+        asset = StagedAsset(
+            path=self.destination(identity, relative_path),
+            object_key=identity.object_key(relative_path),
+            content_type=content_type,
+            size_bytes=temporary.stat().st_size,
+            checksum=AssetHasher.hash_file(temporary),
+        )
+
+        self.finalize(
+            temporary=temporary,
+            identity=identity,
+            relative_path=relative_path,
+        )
+
+        return asset

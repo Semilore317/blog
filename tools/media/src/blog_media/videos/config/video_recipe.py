@@ -15,10 +15,13 @@ class VideoRecipe:
     AUDIO_ENCODER: ClassVar[str] = "aac"
     PIXEL_FORMAT: ClassVar[str] = "yuv420p"
     HLS_VIDEO_THREADS: ClassVar[int] = 1
+    POSTER_MAX_LONG_EDGE: ClassVar[int] = 1280
+    POSTER_WEBP_QUALITY: ClassVar[int] = 82
 
     max_long_edge: int = 1920
     max_short_edge: int = 1080
     max_frame_rate: int = 60
+    poster_timestamp_ms: int = 0
 
     crf: int = 23
     preset: X264Preset = X264Preset.MEDIUM
@@ -36,6 +39,9 @@ class VideoRecipe:
         self._validate_encoding()
         self._validate_audio()
         self._validate_delivery()
+
+        if type(self.poster_timestamp_ms) is not int or self.poster_timestamp_ms < 0:
+            raise ValueError("Poster timestamp must be a non-negative integer")
 
     def delivery_for(self, duration_seconds: Decimal) -> VideoDelivery:
         if not duration_seconds.is_finite() or duration_seconds <= 0:
@@ -75,11 +81,16 @@ class VideoRecipe:
             "progressive_encoder_revision": 1,
             "scaling-filter": "lanczos",
             "hls_encoder_revision": 1,
-            "hls_segment_type": "fpm4",
+            "hls_segment_type": "fmp4",
             "hls_max_bitrate_multiplier": 1.5,
             "hls_buffer_duration_seconds": 2,
             "hls_keyframe_policy": "aligned_closed_gop",
             "hls_video_threads": self.HLS_VIDEO_THREADS,
+            "poster_generator_revision": 1,
+            "poster_timestamp_ms": self.poster_timestamp_ms,
+            "poster_max_long_edge": self.POSTER_MAX_LONG_EDGE,
+            "poster_format": "webp",
+            "poster_webp_quality": self.POSTER_WEBP_QUALITY,
         }
 
     def _validate_dimensions(self) -> None:

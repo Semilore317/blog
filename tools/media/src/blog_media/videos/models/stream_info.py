@@ -25,8 +25,7 @@ class StreamInfo:
         if self.duration_ts is not None and self.duration_ts < 0:
             raise ValueError("Stream duration cannot be negative")
 
-        assert self.duration_seconds is not None
-        if self.duration_ts is not None and (
+        if self.duration_seconds is not None and (
             not self.duration_seconds.is_finite() or self.duration_seconds < 0
         ):
             raise ValueError("Invalid stream duration")
