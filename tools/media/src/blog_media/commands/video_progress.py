@@ -6,6 +6,8 @@ from rich.console import Console
 from rich.progress import BarColumn, Progress, TaskProgressColumn, TextColumn, TimeElapsedColumn
 
 from blog_media.videos.models.encoding_progress import EncodingProgress
+from blog_media.videos.models.video_processing_plan import VideoProcessingPlan
+from blog_media.videos.models.video_rendition import VideoRendition
 
 
 class VideoProgressReporter:
@@ -77,3 +79,67 @@ class VideoProgressReporter:
             return f"{hours:02d}:{seconds_remainder:02d}"
 
         return f"{minutes:02d}:{seconds_remainder:02d}"
+
+
+class VideoProcessingProgress:
+    __slots__ = (
+        "_display",
+        "_duration",
+        "_reporters",
+    )
+
+    def __init__(
+        self,
+        *,
+        display: Progress,
+    ) -> None:
+        self._display = display
+        self._duration: Decimal | None = None
+
+        self._reporters: dict[
+            VideoRendition,
+            VideoProgressReporter,
+        ] = {}
+
+    def prepare(self, plan: VideoProcessingPlan) -> None:
+        self._duration = plan.duration_seconds
+
+        self._display.console.print(f"Delivery: {plan.delivery.value}")
+
+        self._display.console.print(f"Duration: {plan.duration_seconds:.3f} seconds")
+
+        self._display.console.print(f"Renditions: {len(plan.renditions)}")
+
+    def update(
+        self,
+        rendition: VideoRendition,
+        progress: EncodingProgress,
+    ) -> None:
+        reporter = self._get_reporter(rendition)
+
+        reporter.update(progress)
+
+        if progress.is_final:
+            reporter.complete()
+
+    def _get_reporter(
+        self,
+        rendition: VideoRendition,
+    ) -> VideoProgressReporter:
+        if self._duration is None:
+            raise RuntimeError("Processing plan was not received")
+
+        reporter = self._reporters.get(rendition)
+
+        if reporter is None:
+            reporter = VideoProgressReporter(
+                display=self._display,
+                description=(
+                    f"Encoding {rendition.dimensions.width}x{rendition.dimensions.height}"
+                ),
+                duration=self._duration,
+            )
+
+            self._reporters[rendition] = reporter
+
+        return reporter

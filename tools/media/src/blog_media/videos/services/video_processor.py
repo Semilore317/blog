@@ -87,6 +87,7 @@ class VideoProcessor:
         recipe: VideoRecipe,
         captions: VideoCaptions,
         timeout_seconds: float,
+        on_plan: Callable[[VideoProcessingPlan], None] | None = None,
         on_progress: Callable[[VideoRendition, EncodingProgress], None] | None = None,
     ) -> VideoProcessingResult:
         source = source.resolve(strict=True)
@@ -121,6 +122,9 @@ class VideoProcessor:
             captions=captions,
             validated_captions=validated_captions,
         )
+
+        if on_plan is not None:
+            on_plan(plan)
 
         self._staging.root.mkdir(
             parents=True,
