@@ -46,6 +46,33 @@ class AssetPublisher:
 
         return UploadStatus.UPLOADED if created else UploadStatus.SKIPPED
 
+    def publish_all(self, assets: tuple[StagedAsset, ...]) -> dict[str, UploadStatus]:
+        keys = tuple(asset.object_key for asset in assets)
+
+        if len(keys) != len(set(keys)):
+            raise ValueError("Duplicate assets keys in publication batch")
+
+        ordered_assets = sorted(assets, key=self._publication_order)
+
+        results: dict[str, UploadStatus] = {}
+
+        for asset in ordered_assets:
+            results[asset.object_key] = self.publish(asset)
+
+        return results
+
+    @staticmethod
+    def _publication_order(asset: StagedAsset) -> tuple[int, str]:
+        # publish HLS dependencies before the playlists that reference them
+        if asset.object_key.endswith("/hls/master.m3u8"):  # the m3u8 file is the text playlist file
+            priority = 2
+        elif asset.object_key.endswith(".m3u8"):
+            priority = 1
+        else:
+            priority = 0
+
+        return priority, asset.object_key
+
     @staticmethod
     def _validate_local(asset: StagedAsset) -> None:
         if asset.path.stat().st_size != asset.size_bytes:
