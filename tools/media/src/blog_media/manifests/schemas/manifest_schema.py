@@ -45,11 +45,7 @@ class ManifestDimensions(ManifestSchema):
     height: PositiveInteger
 
 
-class MediaManifestBase(ManifestSchema):
-    id: UUID
-    version: Literal[1] = 1
-    asset_version: SHA256Digest
-
+class EditorialMetadata(ManifestSchema):
     source: NonEmptyString
 
     alternative_text: NonEmptyString
@@ -61,6 +57,12 @@ class MediaManifestBase(ManifestSchema):
     capture_date: date | None = None
     public_location: NonEmptyString | None = None
     gallery_visible: bool = False
+
+
+class MediaManifestBase(EditorialMetadata):
+    id: UUID
+    version: Literal[1] = 1
+    asset_version: SHA256Digest
 
     dimensions: ManifestDimensions
 
