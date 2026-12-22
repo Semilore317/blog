@@ -15,10 +15,6 @@ app = typer.Typer(
     add_completion=False,
 )
 
-app.add_typer(
-    image_app,
-    name="image",
-)
 app.add_typer(image_app, name="image")
 app.add_typer(video_app, name="video")
 

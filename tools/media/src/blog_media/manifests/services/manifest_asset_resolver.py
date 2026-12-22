@@ -92,7 +92,7 @@ class ManifestAssetResolver:
             raise ValueError(f"Asset size mismatch: {path}")
 
         if AssetHasher.hash_file(path) != reference.checksum:
-            raise ValueError("Asset checksum mismatch: {path}")
+            raise ValueError(f"Asset checksum mismatch: {path}")
 
         return StagedAsset(
             path=path,
