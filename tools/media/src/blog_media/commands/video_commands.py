@@ -11,6 +11,12 @@ from blog_media.commands.video_progress import (
     VideoProgressReporter,
 )
 from blog_media.core.services.asset_staging import AssetStaging
+from blog_media.manifests.schemas.manifest_schema import EditorialMetadata
+from blog_media.manifests.services.manifest_asset_resolver import (
+    ManifestAssetResolver,
+)
+from blog_media.manifests.services.manifest_generator import ManifestGenerator
+from blog_media.manifests.services.manifest_store import ManifestStore
 from blog_media.videos.config.video_recipe import VideoRecipe
 from blog_media.videos.models.audio_stream_info import AudioStreamInfo
 from blog_media.videos.models.caption_track import CaptionTrack
@@ -95,6 +101,26 @@ def process(
             help="Whether the video contains speech: yes or no.",
         ),
     ],
+    metadata_path: Annotated[
+        Path,
+        typer.Option(
+            "--metadata",
+            exists=True,
+            file_okay=True,
+            dir_okay=False,
+            readable=True,
+            help="Editorial metadata JSON file.",
+        ),
+    ],
+    manifest_path: Annotated[
+        Path,
+        typer.Option(
+            "--manifest",
+            file_okay=True,
+            dir_okay=False,
+            help="Destination for the generated media manifest.",
+        ),
+    ],
     media_id: Annotated[
         UUID | None,
         typer.Option(
@@ -106,7 +132,7 @@ def process(
         list[str] | None,
         typer.Option(
             "--caption",
-            help="Caption language, label and path separate by colons. Repeatable.",
+            help="Caption language, label and path separated by colons. Repeatable.",
         ),
     ] = None,
     poster_timestamp_ms: Annotated[
@@ -141,6 +167,11 @@ def process(
         raise typer.Exit(code=2)
 
     try:
+        metadata = EditorialMetadata.model_validate_json(metadata_path.read_bytes())
+
+        if manifest_path.suffix != ".json":
+            raise ValueError("Manifest destination must be a JSON file")
+
         captions = VideoCaptions(
             contains_speech=speech == "yes",
             tracks=_parse_caption_tracks(caption_specs or []),
@@ -179,9 +210,24 @@ def process(
             on_progress=progress.update,
         )
 
+    manifest = ManifestGenerator.from_video(
+        result=result,
+        metadata=metadata,
+    )
+
+    resolver = ManifestAssetResolver(staging=staging)
+    resolver.resolve(manifest)
+
+    manifest_written = ManifestStore.write(
+        manifest=manifest,
+        destination=manifest_path,
+    )
+
     _display_processing_result(result)
 
     typer.echo(f"Staging root: {staging.root}")
+    typer.echo(f"Manifest: {manifest_path.resolve()}")
+    typer.echo(f"Manifest status: {'written' if manifest_written else 'unchanged'}")
 
 
 def _parse_caption_tracks(
