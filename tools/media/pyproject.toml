@@ -23,8 +23,10 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "assertpy>=2.36.1",
     "boto3-stubs[s3]>=1.45.5",
     "pyright>=1.1.414",
+    "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
 
@@ -53,6 +55,6 @@ select = [
 [tool.pyright]
 pythonVersion = "3.13"
 typeCheckingMode = "strict"
-include = ["src"]
+include = ["src", "tests"]
 reportUnreachable = "error"
 reportUnnecessaryTypeIgnoreComment = "error"
