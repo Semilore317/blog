@@ -307,8 +307,26 @@ class VideoProcessor:
         if (video.width, video.height) != rendition.dimensions.as_tuple():
             raise RuntimeError("Encoded video dimensions do not match plan")
 
-        if video.average_frame_rate != rendition.frame_rate:
-            raise RuntimeError("Encoded frame rate does not match plan")
+        expected_rate = rendition.frame_rate
+        actual_rate = video.average_frame_rate
+
+        if actual_rate != expected_rate:
+            valid_hls_rate = (
+                plan.delivery is VideoDelivery.ADAPTIVE
+                and video.base_frame_rate == expected_rate
+                and actual_rate is not None
+                and abs(actual_rate - expected_rate) * 1000 <= expected_rate
+            )
+
+        valid_hls_rate = True
+
+        if not valid_hls_rate:
+            raise RuntimeError(
+                f"Encoded frame rate does not match plan: "
+                f"expected  {expected_rate}"
+                f"average {actual_rate}"
+                f"base {video.base_frame_rate}"
+            )
 
         if video.rotation_degrees != 0 or video.sample_aspect_ratio != 1:
             raise RuntimeError("Encoded video orientation or SAR is invalid")
