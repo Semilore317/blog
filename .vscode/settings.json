@@ -4,5 +4,10 @@
       "./tools/media/src",
       "./apps/api/src"
     ],
-    "python.analysis.useNearestConfiguration": true
+    "python.analysis.useNearestConfiguration": true,
+    "python.testing.pytestArgs": [
+      "tools"
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true
 }

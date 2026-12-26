@@ -107,13 +107,16 @@ jobs:
         run: uv sync --locked
 
       - name: Lint
-        run: uv run --locked ruff check src
+        run: uv run --locked ruff check src tests
 
       - name: Check formatting
-        run: uv run --locked ruff format --check src
+        run: uv run --locked ruff format --check src tests
 
       - name: Type check
         run: uv run --locked pyright
+
+      - name: Run Tests
+        run: uv run --locked pytest -v
 
       - name: Verify CLI
         run: |
