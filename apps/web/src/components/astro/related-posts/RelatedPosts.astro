@@ -3,6 +3,7 @@ import "./related-posts.scss";
 
 import type { ArticlePreviewData } from '@/content/services/post-service';
 import { MediaUrlResolver } from "@/content/services/media-url-resolver";
+import ResponsiveImage from "../responsive-image/ResponsiveImage.astro";
 
 interface Props{
   posts: ArticlePreviewData[];
@@ -42,13 +43,10 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
                 class="related-posts__link"
               >
                 <div class="related-posts__cover">
-                  <img
-                      src={MediaUrlResolver.resolve(variant.path)}
-                      alt={cover.alternativeText}
-                      width={variant.dimensions.width}
-                      height={variant.dimensions.height}
-                      loading="lazy"
-                      decoding="async"
+                  <ResponsiveImage
+                    image={cover}
+                    sizes="(max-width: 991px) 100vw, 30vw"
+                    fill
                     />
                 </div>
 

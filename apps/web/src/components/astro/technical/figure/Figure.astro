@@ -3,6 +3,7 @@ import "./figure.scss";
 
 import { MediaService } from "@/content/services/media-service";
 import { MediaUrlResolver } from "@/content/services/media-url-resolver";
+import ResponsiveImage from "../../responsive-image/ResponsiveImage.astro";
 type FigureSize = "small" | "medium" | "full";
 
 interface Props {
@@ -21,13 +22,15 @@ const resolvedCaption = caption ?? image.caption;
 ---
 
 <figure class:list={["article-figure", `article-figure--${size}`]}>
-  <img
-    src={MediaUrlResolver.resolve(variant.path)}
-    alt={image.alternativeText}
-    width={variant.dimensions.width}
-    height={variant.dimensions.height}
-    loading="lazy"
-    decoding="async"
+  <ResponsiveImage
+    image={image}
+    sizes={
+      size === "small"
+        ? "(max-width: 320px) 100vw, 320px"
+        : size === "medium"
+          ? "(max-width: 520px) 100vw, 520px"
+          : "(max-width: 991px) 100vw, 65vw"
+    }
   />
 
   {(resolvedCaption || image.attribution) && (

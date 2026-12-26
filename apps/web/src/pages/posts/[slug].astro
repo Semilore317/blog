@@ -24,6 +24,7 @@ import {
 } from "@/content/services/post-service";
 
 import type { Media } from "@/content/schemas/media";
+import ResponsiveImage from "@/components/astro/responsive-image/ResponsiveImage.astro";
 
 export const getStaticPaths = (async () => {
   const postService = await PostService.create();
@@ -79,13 +80,11 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
 <PublicationLayout title={post.title} description={post.description}>
   <article class="post" data-code-theme={post.codeTheme}>
     <div class="post__hero">
-      <img
-        src={MediaUrlResolver.resolve(heroVariant.path)}
-        alt={hero.alternativeText}
-        width={heroVariant.dimensions.width}
-        height={heroVariant.dimensions.height}
-        loading="eager"
-        fetchpriority="high"
+      <ResponsiveImage
+        image={hero}
+        sizes="100vw"
+        priority
+        fill
       />
     </div>
 

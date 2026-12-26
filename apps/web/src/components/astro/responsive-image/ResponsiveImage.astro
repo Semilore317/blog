@@ -1,0 +1,87 @@
+---
+import type {Media} from "@/content/schemas/media";
+import { MediaUrlResolver } from "@/content/services/media-url-resolver";
+
+type Image = Extract<Media, {type: "image"}>;
+type ImageVariant = Image["variants"][number];
+type ImageFormat = ImageVariant["format"];
+
+interface Props{
+  image: Image,
+  sizes: string,
+  priority?: boolean,
+  fill?: boolean,
+}
+
+const {
+  image,
+  sizes,
+  priority = false,
+  fill = false,
+} = Astro.props;
+
+const formats: ImageFormat[] = [
+  "avif",
+  "webp",
+  "jpeg",
+  "png"
+];
+
+const groups = formats
+  .map((format) => ({
+    format,
+    variants: image.variants
+      .filter((variant) => variant.format === format)
+      .sort((a,b) => a.dimensions.width - b.dimensions.width)
+  }))
+  .filter((group) => group.variants.length > 0);
+
+function createSrcset(variants: ImageVariant[]): string {
+  return variants
+    .map(
+      (variant) => `${MediaUrlResolver.resolve(variant.path)}
+                    ${variant.dimensions.width}w`,
+    ).join(", ");
+}
+
+const fallbackGroup = groups.at(-1);
+const fallback = fallbackGroup?.variants.at(-1);
+
+if(!fallbackGroup || !fallback)
+  throw new Error(`Image ${image.id} has no usable variants`)
+---
+
+<picture class:list={["responsive-image", {"responsive-image--fill": fill}]}>
+{
+  groups.slice(0, -1).map((group) => (
+    <source
+      type={`image/${group.format}`}
+      srcset={createSrcset(group.variants)}
+      sizes={sizes}
+    />
+  ))
+}
+
+<img
+  src={MediaUrlResolver.resolve(fallback.path)}
+  srcset={createSrcset(fallbackGroup.variants)}
+  sizes={sizes}
+  alt={image.alternativeText}
+  width={fallback.dimensions.width}
+  height={fallback.dimensions.height}
+  loading={priority ? "eager" : "lazy"}
+  fetchpriority={priority ? "high" : "auto"}
+  decoding="async"
+/>
+</picture>
+
+<style>
+  .responsive-image {
+    display: block;
+    width: 100%;
+  }
+
+  .responsive-image--fill{
+    height: 100%;
+  }
+</style>
