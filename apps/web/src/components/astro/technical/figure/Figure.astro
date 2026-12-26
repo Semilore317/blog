@@ -2,7 +2,7 @@
 import "./figure.scss";
 
 import { MediaService } from "@/content/services/media-service";
-
+import { MediaUrlResolver } from "@/content/services/media-url-resolver";
 type FigureSize = "small" | "medium" | "full";
 
 interface Props {
@@ -22,7 +22,7 @@ const resolvedCaption = caption ?? image.caption;
 
 <figure class:list={["article-figure", `article-figure--${size}`]}>
   <img
-    src={variant.path}
+    src={MediaUrlResolver.resolve(variant.path)}
     alt={image.alternativeText}
     width={variant.dimensions.width}
     height={variant.dimensions.height}

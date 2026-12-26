@@ -1,5 +1,6 @@
 ---
 import type { ArticlePreviewData } from "../../../content/services/post-service";
+import { MediaUrlResolver } from "@/content/services/media-url-resolver";
 import "./article-preview.scss";
 
 interface Props {
@@ -32,7 +33,7 @@ const actionLabel = post.format === "vlog" ? "Watch" : "Discover";
 >
   <div class="article-preview__cover">
     <img
-      src={coverVariant.path}
+      src={MediaUrlResolver.resolve(coverVariant.path)}
       alt={cover.alternativeText}
       width={coverVariant.dimensions.width}
       height={coverVariant.dimensions.height}

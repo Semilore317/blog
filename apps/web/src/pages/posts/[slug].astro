@@ -2,6 +2,8 @@
 import "./post.scss";
 import "katex/dist/katex.min.css";
 
+import { MediaUrlResolver } from "@/content/services/media-url-resolver";
+
 import { render, type CollectionEntry } from "astro:content";
 import type { GetStaticPaths } from "astro";
 import CacheLatencyDemo from "@/components/lit/cache-latency/CacheLatencyDemo.astro";
@@ -78,7 +80,7 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
   <article class="post" data-code-theme={post.codeTheme}>
     <div class="post__hero">
       <img
-        src={heroVariant.path}
+        src={MediaUrlResolver.resolve(heroVariant.path)}
         alt={hero.alternativeText}
         width={heroVariant.dimensions.width}
         height={heroVariant.dimensions.height}

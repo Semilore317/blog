@@ -2,6 +2,7 @@
 import "./related-posts.scss";
 
 import type { ArticlePreviewData } from '@/content/services/post-service';
+import { MediaUrlResolver } from "@/content/services/media-url-resolver";
 
 interface Props{
   posts: ArticlePreviewData[];
@@ -42,7 +43,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
               >
                 <div class="related-posts__cover">
                   <img
-                      src={variant.path}
+                      src={MediaUrlResolver.resolve(variant.path)}
                       alt={cover.alternativeText}
                       width={variant.dimensions.width}
                       height={variant.dimensions.height}

@@ -2,6 +2,7 @@
 import "./video.scss";
 
 import { MediaService } from "@/content/services/media-service";
+import { MediaUrlResolver } from "@/content/services/media-url-resolver";
 
 interface Props {
   mediaId: string;
@@ -29,23 +30,23 @@ const resolvedCaption = caption ?? video.caption;
     controls
     playsinline
     preload="none"
-    poster={video.poster.path}
+    poster={MediaUrlResolver.resolve(video.poster.path)}
     width={video.dimensions.width}
     height={video.dimensions.height}
     aria-label={video.alternativeText}
   >
-    <source src={variant.path} type="video/mp4" />
+    <source src={MediaUrlResolver.resolve(variant.path)} type="video/mp4" />
     {video.captionTracks.map((track) => (
       <track
         kind="captions"
-        src={track.path}
+        src={MediaUrlResolver.resolve(track.path)}
         srclang={track.language}
         label={track.label}
         default={track.default}
       />
     ))}
     Your browser does not support embedded video.
-    <a href={variant.path}>Download the video.</a>
+    <a href={MediaUrlResolver.resolve(variant.path)}>Download the video.</a>
   </video>
 
   {(resolvedCaption || video.attribution) && (
