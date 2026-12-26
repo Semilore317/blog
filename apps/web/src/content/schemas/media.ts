@@ -1,6 +1,8 @@
 import { z } from "astro/zod";
 import { dateSchema, nonEmptyStringSchema, uuidSchema } from "./common";
 
+const sha256Schema = z.string().regex(/^[0-9a-f]{64}$/);
+
 const mediaBaseSchema = z.object({
   id: uuidSchema,
 
@@ -16,6 +18,8 @@ const mediaBaseSchema = z.object({
   captureDate: dateSchema.optional(),
   publicLocation: nonEmptyStringSchema.optional(),
   galleryVisible: z.boolean().default(false),
+
+  assetVersion: sha256Schema.optional(),
 });
 
 const dimensionsSchema = z.object({
@@ -45,6 +49,8 @@ const imageVariantSchema = z.object({
 
   dimensions: dimensionsSchema,
   sizeBytes: z.number().int().positive(),
+
+  checksum: sha256Schema.optional(),
 });
 
 const imageSchema = mediaBaseSchema.extend({
@@ -61,13 +67,25 @@ const progressiveVideoVariantSchema = z.object({
   path: nonEmptyStringSchema,
   dimensions: dimensionsSchema,
   sizeBytes: z.number().int().positive(),
+
+  checksum: sha256Schema.optional(),
 });
 
 const adaptiveVideoVariantSchema = z.object({
   delivery: z.literal("adaptive"),
-  format: z.literal("his"),
+  format: z.literal("hls"),
 
   playlistPath: nonEmptyStringSchema,
+  sizeBytes: z.number().int().positive(),
+  checksum: sha256Schema,
+
+  dependencies: z.array(
+    z.object({
+      path: nonEmptyStringSchema,
+      sizeBytes: z.number().int().positive(),
+      checksum: sha256Schema,
+    }),
+  ).min(1)
 });
 
 const videoVariantSchema = z.discriminatedUnion("delivery", [
@@ -82,6 +100,8 @@ const captionTrackSchema = z.object({
 
   format: z.literal("vtt"),
   default: z.boolean().default(false),
+
+  checksum: sha256Schema.optional(),
 });
 
 const videoSchema = mediaBaseSchema.extend({
@@ -96,6 +116,7 @@ const videoSchema = mediaBaseSchema.extend({
   containsSpeech: z.boolean(),
   captionTracks: z.array(captionTrackSchema).default([]),
 });
+
 
 export const mediaSchema = z
   .discriminatedUnion("type", [imageSchema, videoSchema])
