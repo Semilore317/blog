@@ -18,9 +18,7 @@ def test_identity_prefix_contains_media_id_and_version() -> None:
         version=version,
     )
 
-    assert_that(identity.prefix).is_equal_to(
-        f"media/{media_id}/{version}"
-    )
+    assert_that(identity.prefix).is_equal_to(f"media/{media_id}/{version}")
 
 
 def test_object_key_preserves_relative_path() -> None:
@@ -31,9 +29,7 @@ def test_object_key_preserves_relative_path() -> None:
 
     result = identity.object_key("hls/720p/segment_001.m4s")
 
-    assert_that(result).is_equal_to(
-        f"{identity.prefix}/hls/720p/segment_001.m4s"
-    )
+    assert_that(result).is_equal_to(f"{identity.prefix}/hls/720p/segment_001.m4s")
 
 
 def test_identity_from_source(tmp_path: Path) -> None:
@@ -54,6 +50,7 @@ def test_identity_from_source(tmp_path: Path) -> None:
 
     assert_that(identity.media_id).is_equal_to(media_id)
     assert_that(identity.version).is_equal_to(expected_version)
+
 
 @pytest.mark.parametrize(
     "version",
