@@ -1,0 +1,95 @@
+---
+import type { GetStaticPaths } from "astro";
+import type { Album } from "@/content/schemas/album";
+import type { GalleryItem } from "@/content/services/gallery-service";
+
+import PublicationLayout from "@/layouts/PublicationLayout.astro";
+import GalleryGrid from "@/components/astro/gallery-grid/GalleryGrid.astro";
+import { MediaService } from "@/content/services/media-service";
+import { GalleryService } from "@/content/services/gallery-service";
+
+export const getStaticPaths = (async () => {
+  const mediaService = await MediaService.create();
+  const galleryService = await GalleryService.create(mediaService);
+
+  return galleryService.getAlbums().map((album) => ({
+    params: { slug: album.slug },
+    props: {
+      album,
+      items: galleryService.getAlbumItems(album),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  album: Album;
+  items: readonly GalleryItem[];
+}
+
+const { album, items } = Astro.props;
+---
+
+<PublicationLayout title={album.title}>
+  <section class="album">
+    <header class="album__header">
+      <a href="/gallery">← Gallery</a>
+
+      <h1>{album.title}</h1>
+
+      {album.description && <p>{album.description}</p>}
+
+      <div class="album__metadata">
+        <span>{items.length} items</span>
+
+        {album.location && <span>{album.location}</span>}
+
+        {album.date && (
+          <span>
+            {new Intl.DateTimeFormat("en-GB", {
+              dateStyle: "medium",
+              timeZone: "UTC",
+            }).format(album.date)}
+          </span>
+        )}
+      </div>
+    </header>
+
+    <GalleryGrid items={items} />
+  </section>
+</PublicationLayout>
+
+<style lang="scss">
+  .album {
+    padding-block: var(--space-3xl);
+
+    &__header {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+
+      padding-block-end: var(--space-lg);
+      margin-block-end: var(--space-2xl);
+      border-bottom: 1px solid var(--color-border);
+
+      a {
+        align-self: flex-start;
+        color: inherit;
+      }
+
+      h1 {
+        font-size: clamp(44px, 5vw, 88px);
+        font-weight: 400;
+        letter-spacing: -0.055em;
+        line-height: 1;
+      }
+    }
+
+    &__metadata {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      opacity: 0.75;
+    }
+  }
+</style>

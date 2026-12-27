@@ -1,0 +1,195 @@
+---
+import PublicationLayout from "@/layouts/PublicationLayout.astro";
+import GalleryGrid from "@/components/astro/gallery-grid/GalleryGrid.astro";
+import { MediaService } from "@/content/services/media-service";
+import { GalleryService } from "@/content/services/gallery-service";
+
+const mediaService = await MediaService.create();
+const galleryService = await GalleryService.create(mediaService);
+
+const items = galleryService.getAllItems();
+---
+
+<PublicationLayout title="Gallery">
+  <section class="gallery">
+    <header class="gallery__header">
+      <h1>Gallery</h1>
+      <p>Photographs, videos and albums.</p>
+    </header>
+
+    <div
+      class="gallery__filters"
+      role="group"
+      aria-label="Filter gallery"
+    >
+      <button
+        type="button"
+        data-gallery-filter="all"
+        aria-pressed="true"
+      >
+        All
+      </button>
+
+      <button
+        type="button"
+        data-gallery-filter="image"
+        aria-pressed="false"
+      >
+        Photographs
+      </button>
+
+      <button
+        type="button"
+        data-gallery-filter="video"
+        aria-pressed="false"
+      >
+        Videos
+      </button>
+
+      <button
+        type="button"
+        data-gallery-filter="album"
+        aria-pressed="false"
+      >
+        Albums
+      </button>
+    </div>
+
+    <GalleryGrid items={items} />
+
+    <p data-gallery-empty role="status" hidden>
+      No items in this category yet.
+    </p>
+  </section>
+</PublicationLayout>
+
+<style lang="scss">
+  .gallery {
+    padding-block: var(--space-3xl);
+
+    &__header {
+      padding-block-end: var(--space-lg);
+      margin-block-end: var(--space-2xl);
+
+      border-bottom: 1px solid var(--color-border);
+
+      h1 {
+        font-size: clamp(44px, 5vw, 88px);
+        line-height: 0.8;
+        letter-spacing: -0.055em;
+        font-weight: 400;
+      }
+
+      p {
+        margin-block-start: var(--space-lg);
+      }
+    }
+
+    &__filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+
+      margin-block-end: 24px;
+
+      button {
+        position: relative;
+
+        padding: 6px 0;
+        border: none;
+        background: transparent;
+        color: inherit;
+
+        font: inherit;
+        cursor: pointer;
+        opacity: 0.65;
+
+        transition: opacity 250ms ease;
+
+        &::after {
+          content: "";
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          right: 0;
+
+          height: 1px;
+          background: currentColor;
+
+          transform: scaleX(0);
+          transform-origin: left;
+
+          transition:
+            transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        &:hover,
+        &:focus-visible,
+        &[aria-pressed="true"] {
+          opacity: 1;
+
+          &::after {
+            transform: scaleX(1);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          transition: none;
+
+          &::after {
+            transition: none;
+          }
+        }
+      }
+    }
+  }
+</style>
+
+<script>
+  const filters = document.querySelectorAll<HTMLButtonElement>(
+    "[data-gallery-filter]",
+  );
+
+  const items = document.querySelectorAll<HTMLElement>(
+    "[data-gallery-kind]",
+  );
+
+  const emptyState = document.querySelector<HTMLElement>(
+    "[data-gallery-empty]",
+  );
+
+  function applyFilter(filter: string): void {
+    let visibleCount = 0;
+
+    items.forEach((item) => {
+      const visible =
+        filter === "all" ||
+        item.dataset.galleryKind === filter;
+
+      item.hidden = !visible;
+
+      if (visible) {
+        visibleCount++;
+      }
+    });
+
+    filters.forEach((button) => {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.galleryFilter === filter),
+      );
+    });
+
+    if (emptyState) {
+      emptyState.hidden = visibleCount !== 0;
+    }
+  }
+
+  filters.forEach((button) => {
+    button.addEventListener("click", () => {
+      applyFilter(button.dataset.galleryFilter ?? "all");
+    });
+  });
+
+  applyFilter("all");
+</script>

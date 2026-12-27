@@ -2,7 +2,7 @@
   "source": "Generated FFmpeg test pattern",
   "alternativeText": "Animated multicoloured video test pattern",
   "rights": "Original test fixture",
-  "galleryVisible": false,
+  "galleryVisible": true,
   "id": "d005b23a-3910-4efd-8541-bb29dd56c993",
   "version": 1,
   "assetVersion": "c5c6ddce3c396a2a0a619d595448f5a7aa9ecc31c7cbc378c88bbc222ff68e0a",

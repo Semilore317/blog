@@ -5,8 +5,12 @@ import { IdentityIndex } from "../validation/identity-index";
 export class MediaService {
   private readonly index: IdentityIndex<Media>;
 
-  private constructor(media: readonly Media[]) {
+  private constructor(private readonly media: readonly Media[]) {
     this.index = new IdentityIndex(media, "media");
+  }
+
+  public getGalleryMedia(): readonly Media[]{
+    return this.media.filter((media) => media.galleryVisible);
   }
 
   public static async create(): Promise<MediaService> {
