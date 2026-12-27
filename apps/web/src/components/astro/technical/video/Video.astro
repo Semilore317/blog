@@ -14,50 +14,127 @@ const { mediaId, caption } = Astro.props;
 const mediaService = await MediaService.create();
 const video = mediaService.getVideoById(mediaId);
 
-const variant = video.variants.find(
+const progressive = video.variants.find(
   (variant) => variant.delivery === "progressive",
 );
 
-if (!variant) {
-  throw new Error(`Video ${mediaId} has no progressive playback variant`);
-}
+const adaptive = video.variants.find(
+  (variant) => variant.delivery === "adaptive",
+);
+
+const progressiveUrl = progressive
+  ? MediaUrlResolver.resolve(progressive.path)
+  : undefined;
+
+const adaptiveUrl = adaptive
+  ? MediaUrlResolver.resolve(adaptive.playlistPath)
+  : undefined;
 
 const resolvedCaption = caption ?? video.caption;
 ---
 
-<figure class="article-video">
+<figure class="article-video" data-adaptive-video={adaptiveUrl}>
   <video
     controls
     playsinline
     preload="none"
+    crossorigin="anonymous"
     poster={MediaUrlResolver.resolve(video.poster.path)}
     width={video.dimensions.width}
     height={video.dimensions.height}
     aria-label={video.alternativeText}
   >
-    <source src={MediaUrlResolver.resolve(variant.path)} type="video/mp4" />
-    {video.captionTracks.map((track) => (
-      <track
-        kind="captions"
-        src={MediaUrlResolver.resolve(track.path)}
-        srclang={track.language}
-        label={track.label}
-        default={track.default}
-      />
-    ))}
+    {
+      !adaptive && progressiveUrl && (
+        <source src={progressiveUrl} type="video/mp4" />
+      )
+    }
+
+    {
+      video.captionTracks.map((track) => (
+        <track
+          kind="captions"
+          src={MediaUrlResolver.resolve(track.path)}
+          srclang={track.language}
+          label={track.label}
+          default={track.default}
+        />
+      ))
+    }
+
     Your browser does not support embedded video.
-    <a href={MediaUrlResolver.resolve(variant.path)}>Download the video.</a>
   </video>
 
-  {(resolvedCaption || video.attribution) && (
-    <figcaption class="article-video__caption">
-      {resolvedCaption && <span>{resolvedCaption}</span>}
+  {
+    adaptive && (
+      <>
+        <p role="status" data-video-status></p>
+        <noscript>
+          JavaScript is required to initialize adaptive playback.
+        </noscript>
+      </>
+    )
+  }
 
-      {video.attribution && (
-        <span class="article-video__attribution">
-          {video.attribution}
-        </span>
-      )}
-    </figcaption>
-  )}
+  {
+    progressiveUrl && (
+      <a href={progressiveUrl}>Download video</a>
+    )
+  }
+
+  {
+    (resolvedCaption || video.attribution) && (
+      <figcaption class="article-video__caption">
+        {resolvedCaption && <span>{resolvedCaption}</span>}
+
+        {video.attribution && (
+          <span class="article-video__attribution">
+            {video.attribution}
+          </span>
+        )}
+      </figcaption>
+    )
+  }
 </figure>
+
+<script>
+  import { AdaptiveVideoController } from "./adaptive-video";
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) {
+          continue;
+        }
+
+        observer.unobserve(entry.target);
+
+        const container = entry.target as HTMLElement;
+        const playlistUrl = container.dataset.adaptiveVideo;
+        const video = container.querySelector("video");
+        const status = container.querySelector<HTMLElement>(
+          "[data-video-status]",
+        );
+
+        if (!playlistUrl || !video || !status) {
+          continue;
+        }
+
+        const controller = new AdaptiveVideoController(
+          video,
+          status,
+          playlistUrl,
+        );
+
+        void controller.load();
+      }
+    },
+    {
+      rootMargin: "300px",
+    },
+  );
+
+  document
+    .querySelectorAll("[data-adaptive-video]")
+    .forEach((container) => observer.observe(container));
+</script>
