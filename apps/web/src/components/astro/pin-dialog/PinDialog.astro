@@ -4,6 +4,8 @@ import type { MediaService } from "@/content/services/media-service";
 
 import ResponsiveImage from "@/components/astro/responsive-image/ResponsiveImage.astro";
 import Video from "@/components/astro/technical/video/Video.astro";
+import { getYoutubeVideoId } from "@/content/services/youtube-url";
+import YoutubePreview from "../youtube-preview/YoutubePreview.astro";
 
 interface Props {
   pin: Pin;
@@ -39,7 +41,12 @@ const caption =
 const attribution =
   pin.attribution ?? image?.attribution ?? video?.attribution;
 
-const hasMedia = Boolean(image || video);
+const youtubeId =
+  pin.kind === "embed"
+   ? getYoutubeVideoId(pin.url)
+   : undefined;
+
+const hasMedia = Boolean(image || video || youtubeId);
 
 const hasDetails = Boolean(
   title ||
@@ -82,11 +89,23 @@ const accessibleLabel =
   </form>
 
   <div class="pin-dialog__content">
-    {image && (
+    {image && !youtubeId &&(
       <div class="pin-dialog__media">
         <ResponsiveImage
           image={image}
           sizes="(max-width: 767px) 90vw, 80vw"
+        />
+      </div>
+    )}
+
+    {youtubeId && (
+      <div class="pin-dialog__media">
+        <YoutubePreview
+          videoId={youtubeId}
+          title={title}
+          image={image}
+          thumbnailUrl={external?.preview?.thumbnailUrl}
+          interactive
         />
       </div>
     )}
@@ -100,6 +119,12 @@ const accessibleLabel =
     {hasDetails && (
       <div class="pin-dialog__details">
         {title && <h2>{title}</h2>}
+
+        {external?.preview?.authorName && (
+          <small class="pin-dialog__author">
+            {external.preview.authorName}
+          </small>
+        )}
 
         {pin.kind === "quote" ? (
           <blockquote>{pin.body}</blockquote>
@@ -165,6 +190,11 @@ const accessibleLabel =
 
     overflow: auto;
     overscroll-behavior: contain;
+
+    &__author{
+      font-size: 14px;
+      opacity: 0.75;
+    }
 
     &[open] {
       animation: pin-enter 350ms

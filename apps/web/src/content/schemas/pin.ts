@@ -67,8 +67,20 @@ const linkPreviewSchema = z.object({
   title: nonEmptyStringSchema.optional(),
   description: nonEmptyStringSchema.optional(),
   siteName: nonEmptyStringSchema.optional(),
+  authorName: nonEmptyStringSchema.optional(),
 
   imageMediaId: uuidSchema.optional(),
+
+  thumbnailUrl: httpUrlSchema.refine((value) => {
+    const url = new URL(value);
+
+    return (
+      url.protocol === "https:" &&
+      url.host === "i.ytimg.com" &&
+      !url.username &&
+      !url.password
+    );
+  }, "Expected a trusted YouTube thumbnail URL").optional(),
 
   fetchedAt: dateSchema.optional(),
 });

@@ -1,4 +1,6 @@
 ---
+import YoutubePreview from "../youtube-preview/YoutubePreview.astro";
+import { getYoutubeVideoId } from "@/content/services/youtube-url";
 import type { Pin } from "@/content/schemas/pin";
 import type { MediaService } from "@/content/services/media-service";
 import { MediaUrlResolver } from "@/content/services/media-url-resolver";
@@ -26,20 +28,33 @@ const title = pin.title ?? external?.preview?.title;
 const hasCopy = Boolean(
   title || pin.body || pin.caption || pin.attribution || external,
 );
+
+const youtubeId = pin.kind === "embed" ? getYoutubeVideoId(pin.url) : undefined;
 ---
 
 <article
   class:list={[
     "pin-card",
     `pin-card--${pin.kind}`,
-    { "pin-card--text-only": !image && !video },
+    { "pin-card--text-only": !image && !video && !youtubeId },
   ]}
 >
-  {image && (
+  {image && !youtubeId && (
     <div class="pin-card__media">
       <ResponsiveImage
         image={image}
         sizes="(max-width: 767px) 50vw, (max-width: 1000px) 33vw, 25vw"
+      />
+    </div>
+  )}
+
+  {youtubeId && (
+    <div class="pin-card__media">
+      <YoutubePreview
+        videoId={youtubeId}
+        title={title}
+        image={image}
+        thumbnailUrl={external?.preview?.thumbnailUrl}
       />
     </div>
   )}
