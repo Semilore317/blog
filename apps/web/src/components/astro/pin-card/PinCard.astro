@@ -1,0 +1,245 @@
+---
+import type { Pin } from "@/content/schemas/pin";
+import type { MediaService } from "@/content/services/media-service";
+import { MediaUrlResolver } from "@/content/services/media-url-resolver";
+import ResponsiveImage from "@/components/astro/responsive-image/ResponsiveImage.astro";
+
+interface Props {
+  pin: Pin;
+  mediaService: MediaService;
+}
+
+const { pin, mediaService } = Astro.props;
+
+const external = pin.kind === "link" || pin.kind === "embed" ? pin : undefined;
+
+const imageId =
+  pin.kind === "image" ? pin.mediaId : external?.preview?.imageMediaId;
+
+const image = imageId ? mediaService.getImageById(imageId) : undefined;
+
+const video =
+  pin.kind === "video" ? mediaService.getVideoById(pin.mediaId) : undefined;
+
+const title = pin.title ?? external?.preview?.title;
+
+const hasCopy = Boolean(
+  title || pin.body || pin.caption || pin.attribution || external,
+);
+---
+
+<article
+  class:list={[
+    "pin-card",
+    `pin-card--${pin.kind}`,
+    { "pin-card--text-only": !image && !video },
+  ]}
+>
+  {image && (
+    <div class="pin-card__media">
+      <ResponsiveImage
+        image={image}
+        sizes="(max-width: 767px) 50vw, (max-width: 1000px) 33vw, 25vw"
+      />
+    </div>
+  )}
+
+  {video && (
+    <div class="pin-card__poster">
+      <img
+        src={MediaUrlResolver.resolve(video.poster.path)}
+        alt={video.alternativeText}
+        width={video.poster.dimensions.width}
+        height={video.poster.dimensions.height}
+        loading="lazy"
+        decoding="async"
+      />
+      <span class="pin-card__duration">
+        ▶ {Math.floor(video.durationSeconds / 60)}:
+        {String(Math.floor(video.durationSeconds % 60)).padStart(2, "0")}
+      </span>
+    </div>
+  )}
+  {hasCopy && (
+    <div class="pin-card__copy">
+      {title && <h2>{title}</h2>}
+
+      {pin.kind === "quote" ? (
+        <blockquote>{pin.body}</blockquote>
+      ) : (
+        pin.body && <p>{pin.body}</p>
+      )}
+
+      {external?.preview?.description && <p>{external.preview.description}</p>}
+
+      {pin.caption && <p>{pin.caption}</p>}
+      {pin.attribution && <small>{pin.attribution}</small>}
+
+      {external && (
+        <a href={external.url}>
+          {new URL(external.url).hostname}
+          <span aria-hidden="true"> ↗</span>
+        </a>
+      )}
+    </div>
+  )}
+</article>
+
+<style lang="scss">
+  .pin-card {
+    break-inside: avoid;
+    display: inline-block;
+    width: 100%;
+    margin-block-end: 12px;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+
+    transition:
+      transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 350ms ease;
+
+    &__media,
+    &__poster {
+      overflow: hidden;
+      border-radius: 6px;
+      cursor: zoom-in;
+
+      :global(img) {
+        display: block;
+        width: 100%;
+        height: auto;
+
+        transition:
+          transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+          filter 350ms ease;
+      }
+    }
+
+    &__poster {
+      position: relative;
+      cursor: pointer;
+    }
+
+    &__duration {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+
+      padding: 4px 8px;
+      border-radius: 4px;
+
+      background: rgb(0 0 0 / 75%);
+      color: white;
+      font-size: 12px;
+    }
+
+    &__copy {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--color-border);
+
+      h2 {
+        font-size: clamp(18px, 1.8vw, 26px);
+        font-weight: 500;
+        line-height: 1.1;
+      }
+
+      p,
+      a,
+      small {
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      p {
+        margin-block: 6px;
+      }
+
+      a span {
+        display: inline-block;
+        transition: transform 250ms ease;
+      }
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    &--text-only {
+      border-radius: 6px;
+      overflow: hidden;
+
+      .pin-card__copy {
+        padding: 24px 18px;
+        border-bottom: none;
+      }
+    }
+
+    &--note {
+      background: #e5dcad;
+      color: #26251f;
+
+      p {
+        font-size: clamp(18px, 2.2vw, 32px);
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+      }
+    }
+
+    &--quote {
+      background: #28352e;
+      color: #f0efe5;
+
+      blockquote {
+        font-size: clamp(18px, 2.2vw, 32px);
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+      }
+    }
+
+    &--link.pin-card--text-only {
+      background: #ebe8e0;
+      border: 1px solid var(--color-border);
+    }
+
+    &--embed.pin-card--text-only {
+      background: #c3cec5;
+      color: #28352e;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &__media:hover,
+      &__poster:hover {
+        :global(img) {
+          transform: scale(1.08);
+          filter: brightness(0.96);
+        }
+      }
+
+      &--text-only:hover,
+      &--text-only:focus-within {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgb(0 0 0 / 8%);
+      }
+
+      &__copy a:hover span {
+        transform: translate(3px, -3px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      :global(img),
+      &__copy a span {
+        transition: none;
+      }
+
+      &__media:hover :global(img),
+      &__poster:hover :global(img),
+      &--text-only:hover,
+      &--text-only:focus-within,
+      &__copy a:hover span {
+        transform: none;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,67 @@
+---
+import PublicationLayout from "@/layouts/PublicationLayout.astro";
+import PinCard from "@/components/astro/pin-card/PinCard.astro";
+import { PinService } from "@/content/services/pin-service";
+import { MediaService } from "@/content/services/media-service";
+
+const mediaService = await MediaService.create();
+const pinService = await PinService.create();
+const pins = pinService.getAllPins();
+
+---
+
+<PublicationLayout title="Pinboard">
+  <section class="pinboard">
+    <header class="pinboard__header">
+      <h1>Pinboard</h1>
+      <p>Things I've kept around.</p>
+    </header>
+
+    <div class="pinboard__grid">
+      {pins.map((pin) => (
+        <PinCard pin={pin} mediaService={mediaService} />
+      ))}
+    </div>
+  </section>
+</PublicationLayout>
+
+<style lang="scss">
+  .pinboard {
+    padding-block: var(--space-3xl);
+
+    &__header {
+      padding-block-end: var(--space-lg);
+      margin-block-end: var(--space-2xl);
+      border-bottom: 1px solid var(--color-border);
+
+      h1 {
+        font-size: clamp(44px, 5vw, 88px);
+        line-height: 0.8;
+        letter-spacing: -0.055em;
+        font-weight: 400;
+      }
+
+      p {
+        margin-block-start: var(--space-lg);
+      }
+    }
+
+    &__grid {
+      columns: 4;
+      column-gap: 12px;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .pinboard__grid {
+      column: 3;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .pinboard__grid {
+      columns: 2;
+      column-gap: 12px;
+    }
+  }
+</style>
