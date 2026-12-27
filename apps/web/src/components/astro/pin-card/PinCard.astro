@@ -83,6 +83,21 @@ const hasCopy = Boolean(
       )}
     </div>
   )}
+
+  <button
+    type="button"
+    class="pin-card__open"
+    data-pin-open
+    aria-controls={`pin-dialog-${pin.id}`}
+    aria-haspopup="dialog"
+    aria-label={`Open ${
+      title ??
+      image?.alternativeText ??
+      video?.alternativeText ??
+      pin.body?.slice(0, 80) ??
+      pin.kind
+    }`}
+  ></button>
 </article>
 
 <style lang="scss">
@@ -93,10 +108,41 @@ const hasCopy = Boolean(
     margin-block-end: 12px;
     vertical-align: top;
     overflow-wrap: anywhere;
+    position: relative;
 
     transition:
       transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 350ms ease;
+
+    &__open {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+
+      width: 100%;
+      height: 100%;
+
+      padding: 0;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -3px;
+      }
+    }
+
+    &--image &__open {
+      cursor: zoom-in;
+    }
+
+    &__copy a {
+      position: relative;
+      z-index: 2;
+    }
 
     &__media,
     &__poster {
@@ -207,8 +253,10 @@ const hasCopy = Boolean(
     }
 
     @media (hover: hover) and (pointer: fine) {
-      &__media:hover,
-      &__poster:hover {
+      &:hover &__media,
+      &:hover &__poster,
+      &:focus-within &__media,
+      &:focus-within &__poster {
         :global(img) {
           transform: scale(1.08);
           filter: brightness(0.96);

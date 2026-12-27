@@ -1,4 +1,5 @@
 ---
+import PinDialog from "@/components/astro/pin-dialog/PinDialog.astro";
 import PublicationLayout from "@/layouts/PublicationLayout.astro";
 import PinCard from "@/components/astro/pin-card/PinCard.astro";
 import { PinService } from "@/content/services/pin-service";
@@ -7,7 +8,6 @@ import { MediaService } from "@/content/services/media-service";
 const mediaService = await MediaService.create();
 const pinService = await PinService.create();
 const pins = pinService.getAllPins();
-
 ---
 
 <PublicationLayout title="Pinboard">
@@ -23,6 +23,10 @@ const pins = pinService.getAllPins();
       ))}
     </div>
   </section>
+
+  {pins.map((pin) => (
+    <PinDialog pin={pin} mediaService={mediaService} />
+  ))}
 </PublicationLayout>
 
 <style lang="scss">
@@ -65,3 +69,37 @@ const pins = pinService.getAllPins();
     }
   }
 </style>
+
+<script>
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-pin-open]")
+    .forEach((trigger) => {
+      const dialogId = trigger.getAttribute("aria-controls");
+
+      if (!dialogId) return;
+
+      const dialog = document.getElementById(dialogId);
+
+      if (!(dialog instanceof HTMLDialogElement)) {
+        return;
+      }
+
+      trigger.addEventListener("click", () => {
+        dialog.showModal();
+      });
+
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) {
+          dialog.close();
+        }
+      });
+
+      dialog.addEventListener("close", () => {
+        dialog.querySelectorAll("video").forEach((video) => {
+          video.pause();
+        });
+
+        trigger.focus({ preventScroll: true });
+      });
+    });
+</script>

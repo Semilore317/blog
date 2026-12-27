@@ -1,0 +1,399 @@
+---
+import type { Pin } from "@/content/schemas/pin";
+import type { MediaService } from "@/content/services/media-service";
+
+import ResponsiveImage from "@/components/astro/responsive-image/ResponsiveImage.astro";
+import Video from "@/components/astro/technical/video/Video.astro";
+
+interface Props {
+  pin: Pin;
+  mediaService: MediaService;
+}
+
+const { pin, mediaService } = Astro.props;
+
+const external =
+  pin.kind === "link" || pin.kind === "embed"
+    ? pin
+    : undefined;
+
+const imageId =
+  pin.kind === "image"
+    ? pin.mediaId
+    : external?.preview?.imageMediaId;
+
+const image = imageId
+  ? mediaService.getImageById(imageId)
+  : undefined;
+
+const video =
+  pin.kind === "video"
+    ? mediaService.getVideoById(pin.mediaId)
+    : undefined;
+
+const title = pin.title ?? external?.preview?.title;
+
+const caption =
+  pin.caption ?? image?.caption ?? video?.caption;
+
+const attribution =
+  pin.attribution ?? image?.attribution ?? video?.attribution;
+
+const hasMedia = Boolean(image || video);
+
+const hasDetails = Boolean(
+  title ||
+  pin.body ||
+  caption ||
+  attribution ||
+  external ||
+  pin.date
+);
+
+const accessibleLabel =
+  title ??
+  image?.alternativeText ??
+  video?.alternativeText ??
+  `${pin.kind} pin`;
+---
+
+<dialog
+  id={`pin-dialog-${pin.id}`}
+  class:list={[
+    "pin-dialog",
+    `pin-dialog--${pin.kind}`,
+    {
+      "pin-dialog--has-media": hasMedia,
+      "pin-dialog--media-only": hasMedia && !hasDetails,
+    },
+  ]}
+  data-pin-dialog
+  aria-label={accessibleLabel}
+>
+  <form method="dialog" class="pin-dialog__actions">
+    <button
+      type="submit"
+      class="pin-dialog__close"
+      aria-label="Close pin"
+      autofocus
+    >
+      <span aria-hidden="true">×</span>
+    </button>
+  </form>
+
+  <div class="pin-dialog__content">
+    {image && (
+      <div class="pin-dialog__media">
+        <ResponsiveImage
+          image={image}
+          sizes="(max-width: 767px) 90vw, 80vw"
+        />
+      </div>
+    )}
+
+    {video && (
+      <div class="pin-dialog__media">
+        <Video mediaId={video.id} />
+      </div>
+    )}
+
+    {hasDetails && (
+      <div class="pin-dialog__details">
+        {title && <h2>{title}</h2>}
+
+        {pin.kind === "quote" ? (
+          <blockquote>{pin.body}</blockquote>
+        ) : (
+          pin.body && (
+            <p class="pin-dialog__body">{pin.body}</p>
+          )
+        )}
+
+        {external?.preview?.description && (
+          <p>{external.preview.description}</p>
+        )}
+
+        {caption && (
+          <p class="pin-dialog__caption">{caption}</p>
+        )}
+
+        {(attribution || pin.date) && (
+          <div class="pin-dialog__metadata">
+            {attribution && <small>{attribution}</small>}
+
+            {pin.date && (
+              <small>
+                {new Intl.DateTimeFormat("en-GB", {
+                  dateStyle: "medium",
+                  timeZone: "UTC",
+                }).format(new Date(pin.date))}
+              </small>
+            )}
+          </div>
+        )}
+
+        {external && (
+          <a
+            class="pin-dialog__source"
+            href={external.url}
+          >
+            {external.preview?.siteName ??
+              new URL(external.url).hostname}
+
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+</dialog>
+
+<style lang="scss">
+  .pin-dialog {
+    width: min(640px, calc(100% - 32px));
+    max-width: none;
+    max-height: 88dvh;
+
+    margin: auto;
+    padding: 0;
+
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+
+    background: var(--color-paper);
+    color: var(--color-ink);
+
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    &[open] {
+      animation: pin-enter 350ms
+        cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &::backdrop {
+      background: rgb(15 15 15 / 70%);
+    }
+
+    &--has-media {
+      width: min(900px, calc(100% - 32px));
+    }
+
+    &--media-only {
+      padding-bottom: 16px;
+    }
+
+    &--video {
+      width: min(960px, calc(100% - 32px));
+    }
+
+    &--note,
+    &--quote {
+      width: min(560px, calc(100% - 32px));
+      border: none;
+
+      .pin-dialog__details {
+        padding: 32px clamp(24px, 4vw, 48px) 48px;
+      }
+
+      .pin-dialog__body,
+      blockquote {
+        font-size: clamp(26px, 3.5vw, 42px);
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+      }
+    }
+
+    &--note {
+      background: #e5dcad;
+      color: #26251f;
+    }
+
+    &--quote {
+      background: #28352e;
+      color: #f0efe5;
+    }
+
+    &__actions {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+
+      display: flex;
+      justify-content: flex-end;
+
+      height: 56px;
+      padding: 6px 12px;
+    }
+
+    &__close {
+      display: grid;
+      place-items: center;
+
+      width: 44px;
+      height: 44px;
+
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+
+      background: rgb(127 127 127 / 10%);
+      color: inherit;
+
+      font-size: 32px;
+      line-height: 1;
+      cursor: pointer;
+
+      transition:
+        background 250ms ease,
+        transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+
+      &:hover {
+        background: rgb(127 127 127 / 25%);
+        transform: rotate(90deg);
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+      }
+    }
+
+    &__content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    &__media {
+      padding-inline: 16px;
+
+      :global(img),
+      :global(video) {
+        display: block;
+
+        width: 100%;
+        height: auto;
+        max-height: 65dvh;
+
+        object-fit: contain;
+        border-radius: 6px;
+      }
+
+      :global(.article-video) {
+        margin: 0;
+      }
+    }
+
+    &__details {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+
+      padding: 24px;
+      overflow-wrap: anywhere;
+
+      h2 {
+        margin: 0;
+
+        font-size: clamp(24px, 3vw, 38px);
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: -0.035em;
+      }
+
+      p,
+      blockquote {
+        margin: 0;
+        line-height: 1.5;
+        white-space: pre-wrap;
+      }
+    }
+
+    &__caption {
+      font-size: 14px;
+      opacity: 0.75;
+    }
+
+    &__metadata {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+
+      font-size: 12px;
+      opacity: 0.65;
+    }
+
+    &__source {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      padding-block: 14px;
+      border-top: 1px solid currentColor;
+
+      text-decoration: none;
+      color: inherit;
+
+      span {
+        transition: transform 250ms ease;
+      }
+
+      &:hover span {
+        transform: translate(3px, -3px);
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 4px;
+      }
+    }
+  }
+
+  :global(body:has(.pin-dialog[open])) {
+    overflow: hidden;
+  }
+
+  @keyframes pin-enter {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.97);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .pin-dialog {
+      &--media-only {
+        padding-bottom: 8px;
+      }
+
+      &__media {
+        padding-inline: 8px;
+      }
+
+      &__details {
+        padding: 20px;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pin-dialog[open] {
+      animation: none;
+    }
+
+    .pin-dialog__close,
+    .pin-dialog__source span {
+      transition: none;
+    }
+
+    .pin-dialog__close:hover,
+    .pin-dialog__source:hover span {
+      transform: none;
+    }
+  }
+</style>
