@@ -1,0 +1,346 @@
+---
+import type { GalleryItem } from "@/content/services/gallery-service";
+import { MediaUrlResolver } from "@/content/services/media-url-resolver";
+import ResponsiveImage from "@/components/astro/responsive-image/ResponsiveImage.astro";
+
+interface Props {
+  items: readonly GalleryItem[];
+}
+
+const { items } = Astro.props;
+
+const media = items.flatMap((item) =>
+  item.kind === "media" ? [item.media] : [],
+);
+
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
+---
+
+<dialog
+  class="gallery-viewer"
+  data-gallery-viewer
+  aria-label="Media viewer"
+>
+  <header class="gallery-viewer__header">
+    <span data-viewer-count aria-live="polite"></span>
+
+    <form method="dialog">
+      <button
+        class="gallery-viewer__button"
+        type="submit"
+        aria-label="Close viewer"
+        autofocus
+      >
+        ×
+      </button>
+    </form>
+  </header>
+
+  <div class="gallery-viewer__main">
+    <button
+      class="gallery-viewer__button"
+      type="button"
+      data-viewer-previous
+      aria-label="Previous media"
+    >
+      ‹
+    </button>
+
+    <div
+      class="gallery-viewer__stage"
+      data-viewer-stage
+    ></div>
+
+    <button
+      class="gallery-viewer__button"
+      type="button"
+      data-viewer-next
+      aria-label="Next media"
+    >
+      ›
+    </button>
+  </div>
+
+  {media.map((item) => (
+    <template data-viewer-template={item.id}>
+      <figure class="gallery-viewer__slide">
+        <div class="gallery-viewer__media">
+          {item.type === "image" ? (
+            <ResponsiveImage
+              image={item}
+              sizes="100vw"
+              fill
+            />
+          ) : (
+            <>
+              <video
+                controls
+                playsinline
+                preload="none"
+                crossorigin="anonymous"
+                poster={MediaUrlResolver.resolve(item.poster.path)}
+                aria-label={item.alternativeText}
+                data-viewer-playlist={
+                  item.variants
+                    .flatMap((variant) =>
+                      variant.delivery === "adaptive"
+                        ? [MediaUrlResolver.resolve(variant.playlistPath)]
+                        : [],
+                    )[0]
+                }
+              >
+                {!item.variants.some(
+                  (variant) => variant.delivery === "adaptive",
+                ) && item.variants.map((variant) =>
+                  variant.delivery === "progressive" && (
+                    <source
+                      src={MediaUrlResolver.resolve(variant.path)}
+                      type="video/mp4"
+                    />
+                  ),
+                )}
+
+                {item.captionTracks.map((track) => (
+                  <track
+                    kind="captions"
+                    src={MediaUrlResolver.resolve(track.path)}
+                    srclang={track.language}
+                    label={track.label}
+                    default={track.default}
+                  />
+                ))}
+              </video>
+
+              <p data-viewer-video-status role="status" hidden></p>
+            </>
+          )}
+        </div>
+
+        {(item.caption ||
+          item.attribution ||
+          item.captureDate ||
+          item.publicLocation) && (
+          <figcaption class="gallery-viewer__metadata">
+            {item.caption && <p>{item.caption}</p>}
+
+            <div>
+              {item.attribution && <small>{item.attribution}</small>}
+
+              {item.captureDate && (
+                <small>{dateFormatter.format(item.captureDate)}</small>
+              )}
+
+              {item.publicLocation && (
+                <small>{item.publicLocation}</small>
+              )}
+            </div>
+          </figcaption>
+        )}
+      </figure>
+    </template>
+  ))}
+</dialog>
+
+<script>
+  import { GalleryViewerController } from "./gallery-viewer";
+
+  document
+    .querySelectorAll<HTMLDialogElement>("[data-gallery-viewer]")
+    .forEach((dialog) => {
+      new GalleryViewerController(dialog);
+    });
+</script>
+
+<style lang="scss">
+  .gallery-viewer {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+
+    margin: 0;
+    padding: 0;
+    border: none;
+
+    background: #141414;
+    color: #f0f0f0;
+
+    overflow: hidden;
+
+    &[open] {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+
+      animation: viewer-enter 300ms ease;
+    }
+
+    &::backdrop {
+      background: #141414;
+    }
+
+    &__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      padding: 12px 24px;
+
+      font-size: 14px;
+    }
+
+    &__button {
+      display: grid;
+      place-items: center;
+
+      width: 48px;
+      height: 48px;
+
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+
+      background: transparent;
+      color: inherit;
+
+      font-size: 36px;
+      line-height: 1;
+      cursor: pointer;
+
+      transition: background 250ms ease;
+
+      &:hover {
+        background: rgb(255 255 255 / 10%);
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+      }
+
+      &[aria-disabled="true"] {
+        opacity: 0.25;
+        cursor: default;
+      }
+    }
+
+    &__main {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) 48px;
+      align-items: center;
+
+      min-height: 0;
+      gap: 16px;
+
+      padding: 0 24px 24px;
+    }
+
+    &__stage {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    &__slide {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+
+      margin: 0;
+    }
+
+    &__media {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      min-width: 0;
+      min-height: 0;
+
+      overflow: hidden;
+
+      :global(picture) {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+      }
+
+      :global(img),
+      :global(video) {
+        display: block;
+
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+
+        object-fit: contain;
+      }
+    }
+
+    &__metadata {
+      padding-block-start: 16px;
+
+      p {
+        margin: 0 0 8px;
+      }
+
+      div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+
+        opacity: 0.7;
+      }
+    }
+
+    @media (max-width: 767px) {
+      &__header {
+        padding: 8px 16px;
+      }
+
+      &__main {
+        grid-template-columns: 36px minmax(0, 1fr) 36px;
+        gap: 4px;
+        padding: 0 4px 16px;
+      }
+
+      &__button {
+        width: 36px;
+        height: 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[open] {
+        animation: none;
+      }
+
+      &__button {
+        transition: none;
+      }
+    }
+  }
+
+  :global(body:has(.gallery-viewer[open])) {
+    overflow: hidden;
+  }
+
+  @keyframes viewer-enter {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+</style>
