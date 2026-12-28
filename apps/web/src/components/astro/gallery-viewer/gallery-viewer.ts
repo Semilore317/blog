@@ -1,4 +1,5 @@
 import { AdaptiveVideoController } from "../technical/video/adaptive-video";
+import { ImageInteractionController } from "./image-interaction";
 
 export class GalleryViewerController {
   private readonly stage: HTMLElement;
@@ -9,6 +10,8 @@ export class GalleryViewerController {
 
   private readonly triggers: HTMLButtonElement[];
   private readonly templates = new Map<string, HTMLTemplateElement>();
+
+  private readonly imageInteraction: ImageInteractionController;
 
   private activeTriggers: HTMLButtonElement[] = [];
   private activeIndex = 0;
@@ -47,6 +50,12 @@ export class GalleryViewerController {
           this.templates.set(id, template);
         }
       });
+
+    this.imageInteraction = new ImageInteractionController(
+      this.stage,
+      this.requireElement("[data-viewer-zoom]"),
+      (direction) => this.navigate(direction),
+    );
 
     this.bindEvents();
   }
@@ -148,6 +157,10 @@ export class GalleryViewerController {
       image.loading = "eager";
     });
 
+    this.imageInteraction.setImage(
+      this.stage.querySelector<HTMLImageElement>("img") ?? undefined,
+    );
+
     this.count.textContent =
       `${this.activeIndex + 1} / ${this.activeTriggers.length}`;
 
@@ -179,6 +192,7 @@ export class GalleryViewerController {
   }
 
   private clearStage(): void {
+    this.imageInteraction.setImage(undefined);
     this.adaptiveController?.destroy();
     this.adaptiveController = undefined;
 

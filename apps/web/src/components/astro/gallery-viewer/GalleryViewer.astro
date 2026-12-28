@@ -19,14 +19,32 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
 });
 ---
 
-<dialog
-  class="gallery-viewer"
-  data-gallery-viewer
-  aria-label="Media viewer"
->
+<dialog class="gallery-viewer" data-gallery-viewer aria-label="Media viewer">
   <header class="gallery-viewer__header">
     <span data-viewer-count aria-live="polite"></span>
+    <div
+      class="gallery-viewer__zoom"
+      data-viewer-zoom
+      role="group"
+      aria-label="Image zoom"
+      hidden
+    >
+      <button type="button" data-viewer-zoom-out aria-label="Zoom out">
+        −
+      </button>
 
+      <button
+        type="button"
+        data-viewer-zoom-reset
+        aria-label="Reset image zoom"
+      >
+        100%
+      </button>
+
+      <button type="button" data-viewer-zoom-in aria-label="Zoom in">
+        +
+      </button>
+    </div>
     <form method="dialog">
       <button
         class="gallery-viewer__button"
@@ -49,10 +67,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
       ‹
     </button>
 
-    <div
-      class="gallery-viewer__stage"
-      data-viewer-stage
-    ></div>
+    <div class="gallery-viewer__stage" data-viewer-stage></div>
 
     <button
       class="gallery-viewer__button"
@@ -67,13 +82,12 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   {media.map((item) => (
     <template data-viewer-template={item.id}>
       <figure class="gallery-viewer__slide">
-        <div class="gallery-viewer__media">
+        <div
+          class="gallery-viewer__media"
+          data-viewer-image={item.type === "image" ? "" : undefined}
+        >
           {item.type === "image" ? (
-            <ResponsiveImage
-              image={item}
-              sizes="100vw"
-              fill
-            />
+            <ResponsiveImage image={item} sizes="100vw" fill />
           ) : (
             <>
               <video
@@ -84,24 +98,25 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
                 poster={MediaUrlResolver.resolve(item.poster.path)}
                 aria-label={item.alternativeText}
                 data-viewer-playlist={
-                  item.variants
-                    .flatMap((variant) =>
-                      variant.delivery === "adaptive"
-                        ? [MediaUrlResolver.resolve(variant.playlistPath)]
-                        : [],
-                    )[0]
+                  item.variants.flatMap((variant) =>
+                    variant.delivery === "adaptive"
+                      ? [MediaUrlResolver.resolve(variant.playlistPath)]
+                      : [],
+                  )[0]
                 }
               >
                 {!item.variants.some(
                   (variant) => variant.delivery === "adaptive",
-                ) && item.variants.map((variant) =>
-                  variant.delivery === "progressive" && (
-                    <source
-                      src={MediaUrlResolver.resolve(variant.path)}
-                      type="video/mp4"
-                    />
-                  ),
-                )}
+                ) &&
+                  item.variants.map(
+                    (variant) =>
+                      variant.delivery === "progressive" && (
+                        <source
+                          src={MediaUrlResolver.resolve(variant.path)}
+                          type="video/mp4"
+                        />
+                      ),
+                  )}
 
                 {item.captionTracks.map((track) => (
                   <track
@@ -133,9 +148,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
                 <small>{dateFormatter.format(item.captureDate)}</small>
               )}
 
-              {item.publicLocation && (
-                <small>{item.publicLocation}</small>
-              )}
+              {item.publicLocation && <small>{item.publicLocation}</small>}
             </div>
           </figcaption>
         )}
@@ -172,6 +185,70 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
     color: #f0f0f0;
 
     overflow: hidden;
+
+    &__zoom{
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      &[hidden]{
+        display: none;
+      }
+
+      button{
+        min-width: 44px;
+        height: 44px;
+
+        padding: 0 8px;
+        border: none;
+        border-radius: 6px;
+
+        background: transparent;
+        color: inherit;
+
+        font: inherit;
+        cursor: pointer;
+
+        &:hover:not(:disabled){
+          background: rgb(255 255 255 / 10%);
+        }
+
+        &:disabled{
+          opacity: 0.3;
+          cursor: default;
+        }
+
+        &:focus-visible{
+          outline: 2px solid currentColor;
+        }
+      }
+
+      [data-viewer-zoom-reset]{
+        min-width: 64px;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    &__media[data-viewer-image]{
+      touch-action: pan-y pinch-zoom;
+      user-select: none;
+
+      cursor: zoom-in;
+
+      :global(img){
+        transform-origin: center;
+        -webkit-user-drag: none;
+      }
+
+      &[data-zoomed="true"]{
+        touch-action: none;
+        cursor: grab;
+
+        &:active{
+          cursor: grabbing;
+        }
+      }
+    }
 
     &[open] {
       display: grid;
