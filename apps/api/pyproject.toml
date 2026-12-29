@@ -46,3 +46,7 @@ select = [
     "ANN", # explicit type annotations
     "RUF",
 ]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
