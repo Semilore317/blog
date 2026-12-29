@@ -1,6 +1,17 @@
+from enum import StrEnum
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class LogLevel(StrEnum):
+    """Supported application logging levels."""
+
+    DEBUG = "DEBUG"
+    INFO = "INFO"
+    WARNING = "WARNING"
+    ERROR = "ERROR"
+    CRITICAL = "CRITICAL"
 
 
 class Settings(BaseSettings):
@@ -17,6 +28,8 @@ class Settings(BaseSettings):
     app_description: str = "Backend API for my personal blog."
     app_version: str = "0.1.0"
     environment: str = "development"
+
+    log_level: LogLevel = LogLevel.INFO
 
 
 @lru_cache

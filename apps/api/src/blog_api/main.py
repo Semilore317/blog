@@ -1,14 +1,24 @@
+import logging
+
 from fastapi import FastAPI
 
 from blog_api.api import api_router
 from blog_api.core.config import get_settings
 from blog_api.core.exceptions import ApplicationError
 from blog_api.core.handlers import application_error_handler
+from blog_api.core.logging import configure_logging
 
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
     settings = get_settings()
+
+    logger = logging.getLogger(__name__)
+    configure_logging(settings)
+    logger.info(
+        "Starting application in %s environment",
+        settings.environment,
+    )
 
     app = FastAPI(
         title=settings.app_name,

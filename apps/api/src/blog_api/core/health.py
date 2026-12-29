@@ -5,6 +5,7 @@ router = APIRouter(
     tags=["Health"],
 )
 
+
 @router.get("/live")
 async def liveness_check() -> dict[str, str]:
     """Confirm that the API process is alive."""
