@@ -3,7 +3,7 @@ name = "blog-media"
 version = "0.1.0"
 description = "Media processing and publishing tools for my personal blog"
 authors = [
-    { name = "Abraham Bankole", email = "abraham.o.bankole@gmail.com" }
+    { name = "Abraham Bankole", email = "abraham.oluwasemilore.bankole@gmail.com" }
 ]
 requires-python = ">=3.13"
 dependencies = [
@@ -36,7 +36,7 @@ dev = [
 [tool.ruff]
 target-version = "py313"
 line-length = 100
-src = ["src"]
+src = ["src", "tests"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -45,14 +45,14 @@ skip-magic-trailing-comma = false
 
 [tool.ruff.lint]
 select = [
-  "E",
-  "F",
-  "I",
-  "UP",
-  "B",
-  "SIM",
-  "ANN",
-  "RUF",
+    "E",
+    "F",
+    "I", # organized imports
+    "UP", # up to date python syntax
+    "B",
+    "SIM",
+    "ANN", # explicit type annotations
+    "RUF",
 ]
 
 [tool.pyright]
