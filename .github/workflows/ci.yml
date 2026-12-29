@@ -122,3 +122,83 @@ jobs:
         run: |
           uv run --locked blog-media --help
           uv run --locked blog-media version
+
+  api:
+    name: API Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: apps/api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.16"
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --locked --all-groups
+
+      - name: Lint
+        run: uv run --locked ruff check src tests
+
+      - name: Check formatting
+        run: uv run --locked ruff format --check src tests
+
+      - name: Type check
+        run: uv run --locked lint-imports
+
+      - name: Run tests
+        run: uv run --locked pytest -v
+
+  contracts:
+    name: API Contract Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.16"
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Install API depencies
+        run: uv sync --project apps/api --locked --al-groups
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: apps/web/package.json
+
+      - name: Install frontend dependencies
+        working-directory: apps/web
+        run: bun install --frozen-lockfile
+
+      - name: Regenerate API contracts
+        working-directory: apps/web
+        run: bun run api:contract
+
+      - name: Verify generated contracts
+        run: git diff --exit-code -- apps/api/openapi.json apps/web/src/lib/api/schema.s.ts

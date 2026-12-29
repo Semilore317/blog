@@ -20,6 +20,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",
+    "import-linter>=2.18",
     "pyright>=1.1.414",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
@@ -50,3 +51,71 @@ select = [
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
+
+[tool.importlinter]
+root_package = "blog_api"
+
+[[tool.importlinter.contracts]]
+name = "Core is independent of the API"
+type = "forbidden"
+source_modules = ["blog_api.core"]
+forbidden_modules = [
+  "blog_api.api",
+  "blog_api.main",
+]
+
+[[tool.importlinter.contracts]]
+name = "Feature modules are independent"
+type = "independence"
+modules = [
+  "blog_api.auth",
+  "blog_api.users",
+  "blog_api.posts",
+  "blog_api.comments",
+  "blog_api.reactions",
+  "blog_api.moderation",
+  "blog_api.notifications",
+]
+
+[[tool.importlinter.contracts]]
+name = "Database infrastructure is feature-independent"
+type = "forbidden"
+source_modules = ["blog_api.database"]
+forbidden_modules = [
+  "blog_api.auth",
+  "blog_api.users",
+  "blog_api.posts",
+  "blog_api.comments",
+  "blog_api.reactions",
+  "blog_api.moderation",
+  "blog_api.notifications",
+]
+
+[[tool.importlinter.contracts]]
+name = "Routes do not access persistence directly"
+type = "forbidden"
+source_modules = ["blog_api.*.routes"]
+forbidden_modules = [
+  "blog_api.*.persistence",
+  "blog_api.database",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application services are infrastructure-independent"
+type = "forbidden"
+source_modules = ["blog_api.*.application"]
+forbidden_modules = [
+  "blog_api.*.routes",
+  "blog_api.*.persistence",
+  "blog_api.database",
+]
+
+[[tool.importlinter.contracts]]
+name = "Persistence does not depend on HTTP adapters"
+type = "forbidden"
+source_modules = ["blog_api.*.persistence"]
+forbidden_modules = [
+  "blog_api.*.routes",
+  "blog_api.api",
+  "blog_api.main",
+]
