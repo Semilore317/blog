@@ -52,7 +52,6 @@ interface Props {
 const { entry, hero, adjacentPosts, relatedPosts } = Astro.props;
 
 const post = entry.data;
-const heroVariant = hero.variants[0];
 
 const { Content, headings } = await render(entry);
 
@@ -79,14 +78,15 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
 
 <PublicationLayout title={post.title} description={post.description}>
   <article class="post" data-code-theme={post.codeTheme}>
-    <div class="post__hero">
-      <ResponsiveImage
-        image={hero}
-        sizes="100vw"
-        priority
-        fill
-      />
-    </div>
+    {post.format === "vlog" && post.video ? (
+      <div class="post__video-hero">
+        <Video mediaId={post.video} />
+      </div>
+    ) : (
+      <div class="post__hero">
+        <ResponsiveImage image={hero} sizes="100vw" priority fill />
+      </div>
+    )}
 
     <div class="post__panel">
       <header class="post__header">
@@ -107,6 +107,25 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
         </div>
       </header>
 
+      {post.description && (
+        <p class="post__description">{post.description}</p>
+      )}
+
+      {post.format === "vlog" && post.showNotes && (
+        <details class="post__details-content">
+          <p>{post.showNotes}</p>
+        </details>
+      )}
+
+      {post.format === "vlog" && post.transcript && (
+        <details class="post__details">
+          <summary>Transcript</summary>
+          <div class="post__details-content">
+            <p>{post.transcript}</p>
+          </div>
+        </details>
+      )}
+
       <div
         class:list={[
           "post__reading-grid",
@@ -116,6 +135,7 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
         ]}
       >
         {showTableOfContents && <TableOfContents headings={headings} />}
+
         <div class="post__body article-content">
           <div class="code-theme-control" hidden>
             <button
@@ -126,9 +146,11 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
               Dark code theme
             </button>
           </div>
+
           <Content components={editorialComponents} />
         </div>
       </div>
+
       <PostNavigation adjacentPosts={adjacentPosts} />
       <RelatedPosts posts={relatedPosts} />
     </div>

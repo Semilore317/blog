@@ -12,7 +12,7 @@ export const postSchema = z
     slug: slugSchema,
 
     title: nonEmptyStringSchema,
-    description: nonEmptyStringSchema,
+    description: nonEmptyStringSchema.optional(),
 
     category: z.enum(["engineering", "personal"]),
     format: z.enum(["article", "vlog"]),
@@ -43,6 +43,14 @@ export const postSchema = z
         code: "custom",
         path: ["video"],
         message: "Vlogs must reference a primary video",
+      });
+    }
+
+    if (post.format === "article" && !post.description) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["description"],
+        message: "Articles must have a description",
       });
     }
 

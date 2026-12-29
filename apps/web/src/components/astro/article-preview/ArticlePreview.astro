@@ -25,6 +25,15 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
 }).format(post.publishedAt);
 
 const actionLabel = post.format === "vlog" ? "Watch" : "Discover";
+
+function formatDuration(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.floor(seconds % 60);
+
+  return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
+}
+
+const duration = preview.durationSeconds;
 ---
 
 <article
@@ -43,35 +52,37 @@ const actionLabel = post.format === "vlog" ? "Watch" : "Discover";
 
   <div class="article-preview__content">
     <p class="article-preview__metadata">
-      <time datetime={post.publishedAt.toISOString()}>
-        {formattedDate}
-      </time>
+      <time datetime={post.publishedAt.toISOString()}>{formattedDate}</time>
+
       <span aria-hidden="true">·</span>
       <span>{post.category}</span>
+
       <span aria-hidden="true">·</span>
       <span>{post.format}</span>
+
+      {duration !== undefined && (
+        <>
+          <span aria-hidden="true">.</span>
+          <span>{formatDuration(duration)}</span>
+        </>
+      )}
     </p>
 
     <h2 class="article-preview__title">
-      <a href={articleUrl}>
-        {post.title}
-      </a>
+      <a href={articleUrl}>{post.title}</a>
     </h2>
 
     <a
-        class="article-preview__action"
-        href={articleUrl}
-        aria-label={`${actionLabel} ${post.title}`}
-        >
-        {actionLabel}
-        <span
-            class="article-preview__arrow"
-            aria-hidden="true">
-        </span>
+      class="article-preview__action"
+      href={articleUrl}
+      aria-label={`${actionLabel} ${post.title}`}
+    >
+      {actionLabel}
+      <span class="article-preview__arrow" aria-hidden="true"></span>
     </a>
 
-    <p class="article-preview__excerpt">
-      {post.description}
-    </p>
+    {post.description && (
+      <p class="article-preview__excerpt">{post.description}</p>
+    )}
   </div>
 </article>
