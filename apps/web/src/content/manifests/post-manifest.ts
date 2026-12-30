@@ -8,6 +8,7 @@ export type PostManifestEntry = Pick<Post, "id" | "slug" | "title" | "status">;
 
 export interface PostManifest {
   schemaVersion: typeof POST_MANIFEST_SCHEMA_VERSION;
+  releaseNumber: number;
   manifestVersion: string;
   posts: PostManifestEntry[];
 }
@@ -15,14 +16,18 @@ export interface PostManifest {
 export class PostManifestBuilder {
   constructor(private readonly posts: readonly Post[]) {}
 
-  public build(): PostManifest{
+  public build(releaseNumber: number): PostManifest {
+    if (!Number.isSafeInteger(releaseNumber) || releaseNumber < 1)
+      throw new Error("Release number must be a positive safe integer");
+
     const entries = this.getEntries();
 
-    return{
-      schemaVersion: 1,
+    return {
+      schemaVersion: POST_MANIFEST_SCHEMA_VERSION,
+      releaseNumber,
       manifestVersion: this.generateVersion(entries),
       posts: entries,
-    }
+    };
   }
 
   private getEntries(): PostManifestEntry[] {
@@ -41,18 +46,14 @@ export class PostManifestBuilder {
       });
   }
 
-  private generateVersion(
-    entries: readonly PostManifestEntry[],
-  ): string{
+  private generateVersion(entries: readonly PostManifestEntry[]): string {
     const payload = JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: POST_MANIFEST_SCHEMA_VERSION,
       posts: entries,
     });
 
-    const hash = createHash("sha256")
-      .update(payload, "utf-8")
-      .digest("hex");
+    const hash = createHash("sha256").update(payload, "utf-8").digest("hex");
 
-      return `sha256:${hash}`;
+    return `sha256:${hash}`;
   }
 }

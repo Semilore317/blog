@@ -12,23 +12,21 @@ class CodeBlockController {
     this.initialize();
   }
 
-  private initialize(): void{
-    if(!this.code || !this.copyButton) return;
-    if(!navigator.clipboard?.writeText) return;
+  private initialize(): void {
+    if (!this.code || !this.copyButton) return;
+    if (!navigator.clipboard?.writeText) return;
 
     this.copyButton.hidden = false;
     this.copyButton.addEventListener("click", () => {
       void this.copy();
-    })
+    });
   }
 
-  private async copy(): Promise<void>{
-    if(!this.code || !this.copyButton) return;
+  private async copy(): Promise<void> {
+    if (!this.code || !this.copyButton) return;
 
-    try{
-      await navigator.clipboard.writeText(
-        this.code.textContent ?? "",
-      );
+    try {
+      await navigator.clipboard.writeText(this.code.textContent ?? "");
 
       this.showFeedback("Copied!");
     } catch {
@@ -36,17 +34,14 @@ class CodeBlockController {
     }
   }
 
-  private showFeedback(message: string): void{
+  private showFeedback(message: string): void {
     const button = this.copyButton;
 
-    if(!button) return;
+    if (!button) return;
 
     window.clearTimeout(this.feedbackTimeout);
 
-    button.dataset.state
-      = message === "Copied!"
-          ? "success"
-          : "error";
+    button.dataset.state = message === "Copied!" ? "success" : "error";
 
     button.setAttribute("aria-label", message);
     button.title = message;
@@ -54,14 +49,12 @@ class CodeBlockController {
     this.feedbackTimeout = window.setTimeout(() => {
       delete button.dataset.state;
 
-        button.setAttribute("aria-label", "Copy code");
-        button.title = "Copy code";
+      button.setAttribute("aria-label", "Copy code");
+      button.title = "Copy code";
     }, 2000);
   }
 }
 
-document
-  .querySelectorAll<HTMLElement>(".code-block")
-  .forEach((container) => {
-    new CodeBlockController(container);
-  })
+document.querySelectorAll<HTMLElement>(".code-block").forEach((container) => {
+  new CodeBlockController(container);
+});

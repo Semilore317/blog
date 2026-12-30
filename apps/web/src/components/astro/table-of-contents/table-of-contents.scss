@@ -1,6 +1,6 @@
 @use "../../../styles/abstracts/breakpoints";
 
-.table-of-contents{
+.table-of-contents {
   align-self: start;
   min-width: 0;
 
@@ -11,31 +11,31 @@
   font-size: var(--font-size-sm);
   line-height: 1.6;
 
-  summary{
+  summary {
     cursor: pointer;
 
     font-weight: var(--font-weight-medium);
   }
 
-  ol{
+  ol {
     margin-block-start: 1rem;
     padding: 0;
     list-style: none;
   }
 
-  li{
+  li {
     margin-bottom: 0.4rem;
 
-    &[data-depth="3"]{
-      padding-inline-start:1rem ;
+    &[data-depth="3"] {
+      padding-inline-start: 1rem;
     }
 
-    &[data-depth="4"]{
+    &[data-depth="4"] {
       padding-inline-start: 2rem;
     }
   }
 
-  a{
+  a {
     display: block;
     padding-block: 3px;
 
@@ -44,16 +44,16 @@
     text-decoration: none;
 
     &:hover,
-    &[aria-current="location"]{
+    &[aria-current="location"] {
       opacity: 1;
     }
 
-    &[aria-current="location"]{
+    &[aria-current="location"] {
       font-weight: var(--font-weight-semibold);
     }
   }
 
-  @include breakpoints.desktop{
+  @include breakpoints.desktop {
     position: sticky;
     inset-block-start: calc(var(--header-height) + 2rem);
 

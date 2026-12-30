@@ -79,13 +79,15 @@ const adaptiveVideoVariantSchema = z.object({
   sizeBytes: z.number().int().positive(),
   checksum: sha256Schema,
 
-  dependencies: z.array(
-    z.object({
-      path: nonEmptyStringSchema,
-      sizeBytes: z.number().int().positive(),
-      checksum: sha256Schema,
-    }),
-  ).min(1)
+  dependencies: z
+    .array(
+      z.object({
+        path: nonEmptyStringSchema,
+        sizeBytes: z.number().int().positive(),
+        checksum: sha256Schema,
+      }),
+    )
+    .min(1),
 });
 
 const videoVariantSchema = z.discriminatedUnion("delivery", [
@@ -116,7 +118,6 @@ const videoSchema = mediaBaseSchema.extend({
   containsSpeech: z.boolean(),
   captionTracks: z.array(captionTrackSchema).default([]),
 });
-
 
 export const mediaSchema = z
   .discriminatedUnion("type", [imageSchema, videoSchema])

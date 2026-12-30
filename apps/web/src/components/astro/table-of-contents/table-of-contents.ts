@@ -49,7 +49,7 @@ class TableOfContentsController {
   }
 }
 
-const tableOfContents = document.querySelector<HTMLElement>(".table-of-contents");
+const tableOfContents =
+  document.querySelector<HTMLElement>(".table-of-contents");
 
-if(tableOfContents)
-  new TableOfContentsController(tableOfContents);
+if (tableOfContents) new TableOfContentsController(tableOfContents);

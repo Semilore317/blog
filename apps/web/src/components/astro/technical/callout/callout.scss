@@ -4,25 +4,25 @@
   padding: 1rem 1.25rem;
 
   border-inline-start: 3px solid var(--callout-accent);
-  background: rgba(0,0,0,0.025);
+  background: rgba(0, 0, 0, 0.025);
 
-  &--note{
+  &--note {
     --callout-accent: #585279;
   }
 
-  &--tip{
+  &--tip {
     --callout-accent: #427354;
   }
 
-  &--warning{
+  &--warning {
     --callout-accent: #946522;
   }
 
-  &--important{
+  &--important {
     --callout-accent: #9d4052;
   }
 
-  &__title{
+  &__title {
     margin-block-end: 0.5rem;
 
     color: var(--callout-accent);
@@ -32,16 +32,16 @@
     letter-spacing: 0.02em;
   }
 
-  &__body{
-    > :first-child{
+  &__body {
+    > :first-child {
       margin-block-start: 0;
     }
 
-    > :last-child{
+    > :last-child {
       margin-block-end: 0;
     }
 
-    > * + *{
+    > * + * {
       margin-block-start: 0.75em;
     }
   }

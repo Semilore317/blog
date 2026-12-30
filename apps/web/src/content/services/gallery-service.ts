@@ -73,13 +73,11 @@ export class GalleryService {
 
   private getTimestamp(item: GalleryItem): number {
     return item.kind === "album"
-      ? item.album.date?.getTime() ?? 0
-      : item.media.captureDate?.getTime() ?? 0;
+      ? (item.album.date?.getTime() ?? 0)
+      : (item.media.captureDate?.getTime() ?? 0);
   }
 
   private getId(item: GalleryItem): string {
-    return item.kind === "album"
-      ? item.album.id
-      : item.media.id;
+    return item.kind === "album" ? item.album.id : item.media.id;
   }
 }

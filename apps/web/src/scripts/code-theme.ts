@@ -33,11 +33,8 @@ class CodeThemeController {
   }
 
   private updateControls(): void {
-    for (const button of this.buttons){
-      button.setAttribute(
-        "aria-pressed",
-        String(this.theme === "dark")
-      );
+    for (const button of this.buttons) {
+      button.setAttribute("aria-pressed", String(this.theme === "dark"));
 
       button.title =
         this.theme === "dark"

@@ -1,6 +1,11 @@
 import { z } from "astro/zod";
 
-import { dateSchema, httpUrlSchema, nonEmptyStringSchema, uuidSchema } from "./common";
+import {
+  dateSchema,
+  httpUrlSchema,
+  nonEmptyStringSchema,
+  uuidSchema,
+} from "./common";
 
 const allowedEmbedHosts = {
   youtube: new Set([
@@ -14,15 +19,14 @@ const allowedEmbedHosts = {
 function isAllowedEmbedUrl(
   provider: keyof typeof allowedEmbedHosts,
   value: string,
-): boolean{
+): boolean {
   try {
     const url = new URL(value);
 
     return (
-      url.protocol === "https:" &&
-      allowedEmbedHosts[provider].has(url.hostname)
-    )
-  }catch{
+      url.protocol === "https:" && allowedEmbedHosts[provider].has(url.hostname)
+    );
+  } catch {
     return false;
   }
 }
@@ -71,16 +75,18 @@ const linkPreviewSchema = z.object({
 
   imageMediaId: uuidSchema.optional(),
 
-  thumbnailUrl: httpUrlSchema.refine((value) => {
-    const url = new URL(value);
+  thumbnailUrl: httpUrlSchema
+    .refine((value) => {
+      const url = new URL(value);
 
-    return (
-      url.protocol === "https:" &&
-      url.host === "i.ytimg.com" &&
-      !url.username &&
-      !url.password
-    );
-  }, "Expected a trusted YouTube thumbnail URL").optional(),
+      return (
+        url.protocol === "https:" &&
+        url.host === "i.ytimg.com" &&
+        !url.username &&
+        !url.password
+      );
+    }, "Expected a trusted YouTube thumbnail URL")
+    .optional(),
 
   fetchedAt: dateSchema.optional(),
 });
@@ -91,7 +97,7 @@ const linkPinSchema = pinBaseSchema.extend({
   url: httpUrlSchema,
   body: nonEmptyStringSchema.optional(),
 
-  preview: linkPreviewSchema.optional()
+  preview: linkPreviewSchema.optional(),
 });
 
 const embedPinSchema = pinBaseSchema.extend({
@@ -101,27 +107,28 @@ const embedPinSchema = pinBaseSchema.extend({
   url: httpUrlSchema,
 
   body: nonEmptyStringSchema.optional(),
-  preview: linkPreviewSchema.optional()
-})
+  preview: linkPreviewSchema.optional(),
+});
 
 // a pin can be any of these types... hence a discriminated union
 // similar to std::variant
-export const pinSchema = z.discriminatedUnion("kind", [
-  noteSchema,
-  quoteSchema,
-  imagePinSchema,
-  videoPinSchema,
-  linkPinSchema,
-  embedPinSchema,
-])
-.superRefine((pin, ctx) => {
-  if (pin.kind === "embed" && !isAllowedEmbedUrl(pin.provider, pin.url)){
-    ctx.addIssue({
-      code: "custom",
-      path: ["url"],
-      message: "Embed URL must belong to the declared provider",
-    });
-  }
-});
+export const pinSchema = z
+  .discriminatedUnion("kind", [
+    noteSchema,
+    quoteSchema,
+    imagePinSchema,
+    videoPinSchema,
+    linkPinSchema,
+    embedPinSchema,
+  ])
+  .superRefine((pin, ctx) => {
+    if (pin.kind === "embed" && !isAllowedEmbedUrl(pin.provider, pin.url)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["url"],
+        message: "Embed URL must belong to the declared provider",
+      });
+    }
+  });
 
 export type Pin = z.infer<typeof pinSchema>;

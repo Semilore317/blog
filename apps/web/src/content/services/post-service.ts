@@ -55,7 +55,7 @@ export class PostService {
       );
   }
 
-  public getAllPosts(): Post[]{
+  public getAllPosts(): Post[] {
     return this.entries.map((entry) => entry.data);
   }
 
@@ -63,19 +63,21 @@ export class PostService {
     return this.getPublishedEntries(category).map((entry) => entry.data);
   }
 
-  public getArticlePreviews(category? : Post["category"]): ArticlePreviewData[]{
+  public getArticlePreviews(category?: Post["category"]): ArticlePreviewData[] {
     return this.getPublishedPosts(category).map((post) => {
       const preview: ArticlePreviewData = {
         post,
         cover: this.mediaService.getImageById(post.cover),
       };
 
-      if(post.format === "vlog" && post.video){
-        preview.durationSeconds = this.mediaService.getVideoById(post.video).durationSeconds;
+      if (post.format === "vlog" && post.video) {
+        preview.durationSeconds = this.mediaService.getVideoById(
+          post.video,
+        ).durationSeconds;
       }
 
       return preview;
-    })
+    });
   }
 
   public getAdjacentPosts(postId: string): AdjacentPosts {
@@ -112,8 +114,10 @@ export class PostService {
         cover: this.mediaService.getImageById(relatedPost.cover),
       };
 
-      if (relatedPost.format === "vlog" && relatedPost.video){
-        preview.durationSeconds = this.mediaService.getVideoById(relatedPost.video).durationSeconds;
+      if (relatedPost.format === "vlog" && relatedPost.video) {
+        preview.durationSeconds = this.mediaService.getVideoById(
+          relatedPost.video,
+        ).durationSeconds;
       }
 
       relatedPosts.push(preview);

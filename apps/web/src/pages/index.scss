@@ -24,9 +24,7 @@
   &__articles {
     min-width: 0;
 
-    .article-preview:not([hidden]):not(
-      :has(~ .article-preview:not([hidden]))
-    ) {
+    .article-preview:not([hidden]):not(:has(~ .article-preview:not([hidden]))) {
       margin-bottom: 0;
       padding-bottom: 0;
       border-bottom: 0;

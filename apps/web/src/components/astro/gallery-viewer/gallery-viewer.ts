@@ -33,9 +33,7 @@ export class GalleryViewerController {
       "[data-viewer-previous]",
     );
 
-    this.next = this.requireElement<HTMLButtonElement>(
-      "[data-viewer-next]",
-    );
+    this.next = this.requireElement<HTMLButtonElement>("[data-viewer-next]");
 
     this.triggers = Array.from(
       root.querySelectorAll<HTMLButtonElement>("[data-gallery-media-id]"),
@@ -81,9 +79,11 @@ export class GalleryViewerController {
     this.next.addEventListener("click", () => this.navigate(1));
 
     this.dialog.addEventListener("keydown", (event) => {
-      if (event.composedPath().some(
-        (element) => element instanceof HTMLVideoElement,
-      )) {
+      if (
+        event
+          .composedPath()
+          .some((element) => element instanceof HTMLVideoElement)
+      ) {
         return;
       }
 
@@ -126,10 +126,7 @@ export class GalleryViewerController {
   private navigate(direction: number): void {
     const nextIndex = this.activeIndex + direction;
 
-    if (
-      nextIndex < 0 ||
-      nextIndex >= this.activeTriggers.length
-    ) {
+    if (nextIndex < 0 || nextIndex >= this.activeTriggers.length) {
       return;
     }
 
@@ -149,9 +146,7 @@ export class GalleryViewerController {
 
     if (!template) return;
 
-    this.stage.replaceChildren(
-      template.content.cloneNode(true),
-    );
+    this.stage.replaceChildren(template.content.cloneNode(true));
 
     this.stage.querySelectorAll("img").forEach((image) => {
       image.loading = "eager";
@@ -161,13 +156,9 @@ export class GalleryViewerController {
       this.stage.querySelector<HTMLImageElement>("img") ?? undefined,
     );
 
-    this.count.textContent =
-      `${this.activeIndex + 1} / ${this.activeTriggers.length}`;
+    this.count.textContent = `${this.activeIndex + 1} / ${this.activeTriggers.length}`;
 
-    this.previous.setAttribute(
-      "aria-disabled",
-      String(this.activeIndex === 0),
-    );
+    this.previous.setAttribute("aria-disabled", String(this.activeIndex === 0));
 
     this.next.setAttribute(
       "aria-disabled",

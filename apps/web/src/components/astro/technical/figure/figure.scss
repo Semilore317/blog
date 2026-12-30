@@ -1,8 +1,8 @@
-.article-figure{
+.article-figure {
   margin-inline: 0;
   margin-block: 2rem;
 
-  img{
+  img {
     display: block;
 
     width: 100%;
@@ -12,7 +12,7 @@
     border-radius: 4px;
   }
 
-  &__caption{
+  &__caption {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -24,20 +24,20 @@
     letter-spacing: normal;
   }
 
-  &__attribution{
+  &__attribution {
     font-size: 0.85em;
     opacity: 0.75;
   }
 
-  &--small{
+  &--small {
     max-width: 320px;
   }
 
-  &--medium{
+  &--medium {
     max-width: 520px;
   }
 
-  &--full{
+  &--full {
     max-width: 100%;
   }
 }

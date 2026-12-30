@@ -9,7 +9,7 @@ export class MediaService {
     this.index = new IdentityIndex(media, "media");
   }
 
-  public getGalleryMedia(): readonly Media[]{
+  public getGalleryMedia(): readonly Media[] {
     return this.media.filter((media) => media.galleryVisible);
   }
 
@@ -37,11 +37,10 @@ export class MediaService {
     return media;
   }
 
-  public getVideoById(id: string): Extract<Media, {type: "video"}>{
+  public getVideoById(id: string): Extract<Media, { type: "video" }> {
     const media = this.getById(id);
 
-    if(media.type !== "video")
-      throw new Error(`Media ${id} is not a video`);
+    if (media.type !== "video") throw new Error(`Media ${id} is not a video`);
 
     return media;
   }

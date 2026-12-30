@@ -19,11 +19,9 @@ export class AdaptiveVideoController {
 
     try {
       if (this.video.canPlayType("application/vnd.apple.mpegurl")) {
-        this.video.addEventListener(
-          "error",
-          this.onNativeError,
-          { once: true },
-        );
+        this.video.addEventListener("error", this.onNativeError, {
+          once: true,
+        });
 
         this.video.src = this.playlistUrl;
         return;
@@ -68,10 +66,7 @@ export class AdaptiveVideoController {
 
     this.disposed = true;
 
-    this.video.removeEventListener(
-      "error",
-      this.onNativeError,
-    );
+    this.video.removeEventListener("error", this.onNativeError);
 
     this.video.pause();
 

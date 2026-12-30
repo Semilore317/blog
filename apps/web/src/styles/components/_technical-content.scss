@@ -1,8 +1,7 @@
 @use "../../styles/components/technical-content";
 
-
-.post__body{
-  pre{
+.post__body {
+  pre {
     max-width: 100%;
     padding: 1.25rem;
 
@@ -17,7 +16,7 @@
     tab-size: 4;
   }
 
-  blockquote{
+  blockquote {
     margin-inline: 0;
     padding: 0.5em 1.25em;
 
@@ -25,12 +24,12 @@
 
     font-style: italic;
 
-    p + p{
+    p + p {
       margin-block-start: 0.8em;
     }
   }
 
-  hr{
+  hr {
     margin-block: 2.5em;
 
     border: 0;
@@ -38,7 +37,7 @@
   }
 
   th,
-  td{
+  td {
     padding: 0.75em 1em;
 
     border-bottom: 1px solid var(--color-divider);
@@ -47,7 +46,7 @@
     vertical-align: top;
   }
 
-  th{
+  th {
     border-bottom-color: var(--color-ink);
     font-weight: var(--font-weight-semibold);
   }
@@ -57,7 +56,7 @@
     letter-spacing: normal;
   }
 
-  pre code{
+  pre code {
     font-size: inherit;
     overflow-wrap: normal;
     white-space: pre;
@@ -75,9 +74,9 @@
   }
 }
 
-.post[data-code-theme="light"]{
+.post[data-code-theme="light"] {
   .astro-code,
-  .astro-code span{
+  .astro-code span {
     color: var(--shiki-light);
     background-color: var(--shiki-light-bg);
 
@@ -87,9 +86,9 @@
   }
 }
 
-.post[data-code-theme="dark"]{
+.post[data-code-theme="dark"] {
   .astro-code,
-  .astro-code span{
+  .astro-code span {
     color: var(--shiki-dark);
     background-color: var(--shiki-dark-bg);
 
@@ -98,7 +97,7 @@
     text-decoration: var(--shiki-dark-text-decoration);
   }
 
-  img{
+  img {
     display: block;
 
     max-width: 100%;
@@ -107,11 +106,11 @@
     border-radius: 3px;
   }
 
-  figure{
+  figure {
     margin-inline: 0;
   }
 
-  figcaption{
+  figcaption {
     margin-block-start: 0.75em;
 
     font-size: var(--font-size-sm);

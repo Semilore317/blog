@@ -67,23 +67,23 @@
     text-transform: uppercase;
   }
 
-  &__video-hero{
+  &__video-hero {
     overflow: hidden;
 
     border: 1px solid var(--color-border);
     border-radius: 4px;
 
-    .article-video{
+    .article-video {
       margin: 0;
 
-      video{
+      video {
         aspect-ratio: 16/9;
         object-fit: contain;
       }
     }
   }
 
-  &__description{
+  &__description {
     max-width: 70ch;
     margin-block-start: 1.5rem;
 
@@ -92,13 +92,13 @@
     letter-spacing: -0.02em;
   }
 
-  &__details{
+  &__details {
     max-width: 70ch;
     margin-block-start: 1.5rem;
 
     border-block: 1px solid var(--color-border);
 
-    summary{
+    summary {
       padding-block: 1rem;
 
       cursor: pointer;
@@ -107,12 +107,12 @@
       letter-spacing: var(--tracking-wide);
     }
 
-    &[open] summary{
+    &[open] summary {
       border-block-end: 1px solid var(--color-border);
     }
   }
 
-  &__details-content{
+  &__details-content {
     padding-block: 1rem;
 
     font-size: var(--font-size-prose);
@@ -265,11 +265,11 @@
     margin-block-start: 0.4em;
   }
 
-  .table-scroll{
+  .table-scroll {
     max-width: 100%;
     overflow-x: auto;
 
-    &:focus-visible{
+    &:focus-visible {
       outline: 2px solid currentColor;
       outline-offset: 4px;
     }

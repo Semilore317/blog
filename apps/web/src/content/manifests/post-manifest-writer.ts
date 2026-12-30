@@ -3,7 +3,6 @@ import { dirname } from "node:path";
 
 import type { PostManifest } from "./post-manifest";
 
-
 export class PostManifestWriter {
   constructor(private readonly outputPath: string) {}
 

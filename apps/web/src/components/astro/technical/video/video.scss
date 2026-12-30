@@ -1,7 +1,7 @@
-.article-video{
+.article-video {
   margin: 2em 0;
 
-  video{
+  video {
     display: block;
 
     width: 100%;
@@ -10,7 +10,7 @@
     background: #000;
   }
 
-  &__caption{
+  &__caption {
     display: flex;
     flex-direction: column;
     gap: 0.25em;
@@ -22,7 +22,7 @@
     letter-spacing: normal;
   }
 
-  &__attribution{
+  &__attribution {
     opacity: 0.7;
   }
 }

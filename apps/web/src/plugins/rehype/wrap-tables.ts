@@ -1,18 +1,14 @@
 import type { Element, Root } from "hast";
 import { SKIP, visit } from "unist-util-visit";
 
-export function rehypeWrapTables(){
+export function rehypeWrapTables() {
   return (tree: Root) => {
     visit(tree, "element", (node, index, parent) => {
-      if(
-        node.tagName !== "table" ||
-        index === undefined ||
-        !parent
-      ){
+      if (node.tagName !== "table" || index === undefined || !parent) {
         return;
       }
 
-      const wrapper: Element ={
+      const wrapper: Element = {
         type: "element",
         tagName: "div",
         properties: {
@@ -28,5 +24,5 @@ export function rehypeWrapTables(){
 
       return SKIP;
     });
-  }
+  };
 }

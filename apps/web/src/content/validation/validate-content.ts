@@ -1,7 +1,7 @@
 import { getCollection } from "astro:content";
 import { ContentValidator } from "./content-validator";
 
-export async function validateContent(): Promise<void>{
+export async function validateContent(): Promise<void> {
   const [posts, media, pins, albums] = await Promise.all([
     getCollection("posts"),
     getCollection("media"),

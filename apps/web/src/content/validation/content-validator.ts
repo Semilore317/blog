@@ -93,7 +93,7 @@ export class ContentValidator {
     const slugs = new Set<string>();
 
     for (const entry of entries) {
-     if (slugs.has(entry.slug)) {
+      if (slugs.has(entry.slug)) {
         throw new Error(`Duplicate slug in ${collectionName}`);
       }
 
@@ -156,13 +156,13 @@ export class ContentValidator {
   }
 
   private validatePublicationState(post: Post): void {
-    if(
+    if (
       post.status === "published" &&
       post.publishedAt.getTime() > Date.now()
-    ){
+    ) {
       throw new Error(
         `Post "${post.slug}": Published post cannot have a future publication date`,
-      )
+      );
     }
   }
 }

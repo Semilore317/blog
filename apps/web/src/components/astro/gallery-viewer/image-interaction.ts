@@ -38,8 +38,7 @@ export class ImageInteractionController {
   }
 
   private requireButton(selector: string): HTMLButtonElement {
-    const button =
-      this.controls.querySelector<HTMLButtonElement>(selector);
+    const button = this.controls.querySelector<HTMLButtonElement>(selector);
 
     if (!button) {
       throw new Error(`Missing zoom control: ${selector}`);
@@ -72,15 +71,11 @@ export class ImageInteractionController {
 
   private bindEvents(): void {
     this.zoomIn.addEventListener("click", () => {
-      this.setScale(
-        this.scale + ImageInteractionController.ZOOM_STEP,
-      );
+      this.setScale(this.scale + ImageInteractionController.ZOOM_STEP);
     });
 
     this.zoomOut.addEventListener("click", () => {
-      this.setScale(
-        this.scale - ImageInteractionController.ZOOM_STEP,
-      );
+      this.setScale(this.scale - ImageInteractionController.ZOOM_STEP);
     });
 
     this.zoomReset.addEventListener("click", () => {
@@ -98,8 +93,7 @@ export class ImageInteractionController {
 
         this.setScale(
           this.scale -
-            Math.sign(event.deltaY) *
-              ImageInteractionController.ZOOM_STEP,
+            Math.sign(event.deltaY) * ImageInteractionController.ZOOM_STEP,
         );
       },
       { passive: false },
@@ -160,11 +154,7 @@ export class ImageInteractionController {
   }
 
   private startGesture(event: PointerEvent): void {
-    if (
-      !this.image ||
-      !event.isPrimary ||
-      !this.isImageTarget(event.target)
-    ) {
+    if (!this.image || !event.isPrimary || !this.isImageTarget(event.target)) {
       return;
     }
 
@@ -193,19 +183,13 @@ export class ImageInteractionController {
   private moveGesture(event: PointerEvent): void {
     const gesture = this.gesture;
 
-    if (
-      !gesture ||
-      gesture.pointerId !== event.pointerId ||
-      !gesture.panning
-    ) {
+    if (!gesture || gesture.pointerId !== event.pointerId || !gesture.panning) {
       return;
     }
 
-    this.offsetX =
-      gesture.originX + event.clientX - gesture.startX;
+    this.offsetX = gesture.originX + event.clientX - gesture.startX;
 
-    this.offsetY =
-      gesture.originY + event.clientY - gesture.startY;
+    this.offsetY = gesture.originY + event.clientY - gesture.startY;
 
     this.render();
   }
@@ -238,10 +222,7 @@ export class ImageInteractionController {
 
     this.gesture = undefined;
 
-    if (
-      pointerId !== undefined &&
-      this.stage.hasPointerCapture(pointerId)
-    ) {
+    if (pointerId !== undefined && this.stage.hasPointerCapture(pointerId)) {
       this.stage.releasePointerCapture(pointerId);
     }
   }
@@ -266,25 +247,13 @@ export class ImageInteractionController {
     const renderedWidth = image.naturalWidth * fit;
     const renderedHeight = image.naturalHeight * fit;
 
-    const maxX = Math.max(
-      0,
-      (renderedWidth * this.scale - width) / 2,
-    );
+    const maxX = Math.max(0, (renderedWidth * this.scale - width) / 2);
 
-    const maxY = Math.max(
-      0,
-      (renderedHeight * this.scale - height) / 2,
-    );
+    const maxY = Math.max(0, (renderedHeight * this.scale - height) / 2);
 
-    this.offsetX = Math.max(
-      -maxX,
-      Math.min(maxX, this.offsetX),
-    );
+    this.offsetX = Math.max(-maxX, Math.min(maxX, this.offsetX));
 
-    this.offsetY = Math.max(
-      -maxY,
-      Math.min(maxY, this.offsetY),
-    );
+    this.offsetY = Math.max(-maxY, Math.min(maxY, this.offsetY));
   }
 
   private render(): void {
@@ -295,22 +264,17 @@ export class ImageInteractionController {
         `translate(${this.offsetX}px, ${this.offsetY}px) ` +
         `scale(${this.scale})`;
 
-      const container = this.image.closest<HTMLElement>(
-        "[data-viewer-image]",
-      );
+      const container = this.image.closest<HTMLElement>("[data-viewer-image]");
 
       if (container) {
         container.dataset.zoomed = String(this.scale > 1);
       }
     }
 
-    this.zoomReset.textContent =
-      `${Math.round(this.scale * 100)}%`;
+    this.zoomReset.textContent = `${Math.round(this.scale * 100)}%`;
 
-    this.zoomIn.disabled =
-      this.scale >= ImageInteractionController.MAX_ZOOM;
+    this.zoomIn.disabled = this.scale >= ImageInteractionController.MAX_ZOOM;
 
-    this.zoomOut.disabled =
-      this.scale <= ImageInteractionController.MIN_ZOOM;
+    this.zoomOut.disabled = this.scale <= ImageInteractionController.MIN_ZOOM;
   }
 }
