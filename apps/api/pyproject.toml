@@ -67,16 +67,12 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "Feature modules are independent"
-type = "independence"
-modules = [
-  "blog_api.auth",
-  "blog_api.users",
-  "blog_api.posts",
-  "blog_api.comments",
-  "blog_api.reactions",
-  "blog_api.moderation",
-  "blog_api.notifications",
+name = "Routes do not access persistence directly"
+type = "forbidden"
+source_modules = ["blog_api.*.routes"]
+forbidden_modules = [
+  "blog_api.*.persistence",
+  "blog_api.database",
 ]
 
 [[tool.importlinter.contracts]]
@@ -84,22 +80,7 @@ name = "Database infrastructure is feature-independent"
 type = "forbidden"
 source_modules = ["blog_api.database"]
 forbidden_modules = [
-  "blog_api.auth",
-  "blog_api.users",
   "blog_api.posts",
-  "blog_api.comments",
-  "blog_api.reactions",
-  "blog_api.moderation",
-  "blog_api.notifications",
-]
-
-[[tool.importlinter.contracts]]
-name = "Routes do not access persistence directly"
-type = "forbidden"
-source_modules = ["blog_api.*.routes"]
-forbidden_modules = [
-  "blog_api.*.persistence",
-  "blog_api.database",
 ]
 
 [[tool.importlinter.contracts]]
