@@ -23,25 +23,31 @@ def test_register_post_commits_post(db_session: Session) -> None:
 
 
 def test_register_post_rolls_back_on_integrity_error(db_session: Session) -> None:
-    service = PostService(db_session)
+    duplicate_post_id = uuid4()
+
     existing_post = Post(
-        slug="building-bristle",
-        title="Building Bristle",
+        slug="existing-slug",
+        title="Existing post",
         is_published=True,
     )
-    service.register_post(existing_post)
+
+    db_session.add(existing_post)
+    db_session.commit()
 
     duplicate_post = Post(
-        slug="building-bristle",
-        title="Another title",
+        id=duplicate_post_id,
+        slug="existing-slug",
+        title="Duplicate post",
         is_published=True,
     )
+
+    service = PostService(db_session)
 
     with pytest.raises(IntegrityError):
         service.register_post(duplicate_post)
 
+    assert_that(db_session.get(Post, duplicate_post_id)).is_none()
     assert_that(db_session.get(Post, existing_post.id)).is_equal_to(existing_post)
-    assert_that(db_session.get(Post, duplicate_post.id)).is_none()
 
 
 def test_get_post_returns_registered_post(db_session: Session) -> None:

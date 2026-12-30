@@ -1,8 +1,10 @@
+from __future__ import annotations
+
 import re
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class PostManifestEntry(BaseModel):
@@ -30,3 +32,17 @@ class PostManifestRequest(BaseModel):
             raise ValueError("Manifest version must be a SHA-256 fingerprint")
 
         return value
+
+    @model_validator(mode="after")
+    def validate_unique_posts(self) -> PostManifestRequest:
+        post_ids = [post.id for post in self.posts]
+
+        if len(post_ids) != len(set(post_ids)):
+            raise ValueError("Manifest contains duplicate post IDs")
+
+        published_slugs = [post.slug for post in self.posts if post.status == "published"]
+
+        if len(published_slugs) != len(set(published_slugs)):
+            raise ValueError("Manifest contains duplicate published slugs")
+
+        return self
