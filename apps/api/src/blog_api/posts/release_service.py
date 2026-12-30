@@ -27,7 +27,8 @@ class ManifestReleaseService:
 
             if existing_release is not None:
                 if existing_release.manifest_version == manifest.manifest_version:
-                    self.session.rollback()
+                    self.session.commit()
+                    self.session.refresh(existing_release)
                     return existing_release
 
                 raise ManifestReleaseConflictError(

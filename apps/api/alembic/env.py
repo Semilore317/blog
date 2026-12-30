@@ -1,7 +1,7 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import create_engine, pool
+from sqlalchemy import Connection, create_engine, pool
 
 from blog_api.core.config import get_settings
 from blog_api.database.base import Base
@@ -55,22 +55,30 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    """Run migrations in 'online' mode.
+    """Run migrations using an injected or application dtaabase connection."""
+    connection: Connection | None = config.attributes.get("connection")
 
-    In this scenario we need to create an Engine
-    and associate a connection with the context.
+    if connection is not None:
+        context.configure(connection=connection, target_metadata=target_metadata)
 
-    """
+        with context.begin_transaction():
+            context.run_migrations()
+
+        return
+
     connectable = create_engine(
         get_settings().database_url,
         poolclass=pool.NullPool,
     )
 
-    with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
+    try:
+        with connectable.connect() as connection:
+            context.configure(connection=connection, target_metadata=target_metadata)
 
-        with context.begin_transaction():
-            context.run_migrations()
+            with context.begin_transaction():
+                context.run_migrations()
+    finally:
+        connectable.dispose()
 
 
 if context.is_offline_mode():
