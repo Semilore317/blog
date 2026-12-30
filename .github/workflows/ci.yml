@@ -185,7 +185,7 @@ jobs:
         run: uv python install 3.13
 
       - name: Install API depencies
-        run: uv sync --project apps/api --locked --al-groups
+        run: uv sync --project apps/api --locked --all-groups
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2

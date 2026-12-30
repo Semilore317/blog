@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     environment: str = "development"
 
+    database_url: str = "sqlite:///./.data/blog.db"
+
     log_level: LogLevel = LogLevel.INFO
 
 

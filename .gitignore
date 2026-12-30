@@ -31,6 +31,9 @@ htmlcov/
 *.pem
 *.key
 
+# local application data
+apps/api/.data/
+
 # sqlite
 *.db
 *.db-*
