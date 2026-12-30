@@ -1,7 +1,7 @@
 from uuid import uuid4
 
-from assertpy import assert_that
 import pytest
+from assertpy import assert_that
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -43,6 +43,7 @@ def test_register_post_rolls_back_on_integrity_error(db_session: Session) -> Non
     assert_that(db_session.get(Post, existing_post.id)).is_equal_to(existing_post)
     assert_that(db_session.get(Post, duplicate_post.id)).is_none()
 
+
 def test_get_post_returns_registered_post(db_session: Session) -> None:
     service = PostService(db_session)
     post = Post(
@@ -55,6 +56,7 @@ def test_get_post_returns_registered_post(db_session: Session) -> None:
 
     assert_that(result).is_equal_to(post)
 
+
 def test_get_post_returns_none_for_unknown_id(db_session: Session) -> None:
     service = PostService(db_session)
 
@@ -62,10 +64,11 @@ def test_get_post_returns_none_for_unknown_id(db_session: Session) -> None:
 
     assert_that(result).is_none()
 
+
 def test_list_posts_returns_registered_posts(db_session: Session) -> None:
     service = PostService(db_session)
     first_post = Post(
-        slug = "building-bristle",
+        slug="building-bristle",
         title="Building Bristle",
     )
     second_post = Post(
