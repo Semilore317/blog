@@ -6,24 +6,28 @@ import ArticlePreview from "@/components/astro/article-preview/ArticlePreview.as
 
 import { PostManifestBuilder } from "@/content/manifests/post-manifest";
 import { PostManifestWriter } from "@/content/manifests/post-manifest-writer";
-import { validateContent } from "../content/validation/validate-content";
 import { PostService } from "@/content/services/post-service";
+import { validateContent } from "../content/validation/validate-content";
 
 import "./index.scss";
 
 await validateContent();
 
 const postService = await PostService.create();
+const previews = postService.getArticlePreviews();
 
-if(import.meta.env.PROD){
-  const releaseNumber = Number(process.env.BLOG_RELEASE_NUMBER);
-
-  if (!Number.isSafeInteger(releaseNumber) || releaseNumber < 1)
-    throw new Error("BLOG_RELEASE_NUMBER must be a positive safe integer");
-  const builder = new PostManifestBuilder(
-    postService.getAllPosts(),
+if (process.env.BLOG_PUBLISH_RELEASE === "true") {
+  const releaseNumber = Number(
+    process.env.BLOG_RELEASE_NUMBER ?? process.env.GITHUB_RUN_NUMBER,
   );
 
+  if (!Number.isSafeInteger(releaseNumber) || releaseNumber < 1) {
+    throw new Error(
+      "A valid BLOG_RELEASE_NUMBER or GITHUB_RUN_NUMBER is required",
+    );
+  }
+
+  const builder = new PostManifestBuilder(postService.getAllPosts());
   const manifest = builder.build(releaseNumber);
 
   const writer = new PostManifestWriter(
@@ -32,8 +36,6 @@ if(import.meta.env.PROD){
 
   await writer.write(manifest);
 }
-
-const previews = postService.getArticlePreviews();
 ---
 
 <PublicationLayout title="Posts">
