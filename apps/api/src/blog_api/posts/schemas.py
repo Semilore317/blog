@@ -47,6 +47,7 @@ class PostManifestRequest(BaseModel):
 
         return self
 
+
 class ManifestReleaseResponse(BaseModel):
     release_number: int = Field(alias="releaseNumber")
     manifest_version: str = Field(alias="manifestVersion")

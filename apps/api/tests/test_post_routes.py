@@ -1,14 +1,18 @@
 from collections.abc import Generator
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-import pytest
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from blog_api.core.config import Settings
+from blog_api.core.exceptions import ApplicationError
+from blog_api.core.handlers import application_error_handler
 from blog_api.database.dependencies import get_db_session
 from blog_api.posts.dependencies import require_release_api_key
+from blog_api.posts.releases import ManifestRelease
 from blog_api.posts.routes import router
 
 
@@ -19,6 +23,10 @@ def create_test_app(
 ) -> FastAPI:
     app = FastAPI()
     app.include_router(router)
+    app.add_exception_handler(
+        ApplicationError,
+        application_error_handler,
+    )
 
     def override_db_session() -> Generator[Session]:
         yield db_session
@@ -94,7 +102,7 @@ def test_apply_manifest_release_rejects_missing_credentials(
     assert response.headers["www-authenticate"] == "Bearer"
 
 
-def tests_apply_manifest_release_accepts_valid_credentials(
+def test_apply_manifest_release_accepts_valid_credentials(
     db_session: Session,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -118,3 +126,108 @@ def tests_apply_manifest_release_accepts_valid_credentials(
 
     assert response.status_code == 200
     assert response.json()["releaseNumber"] == 1
+
+
+def test_retry_after_success_returns_existing_release(
+    db_session: Session,
+) -> None:
+    client = TestClient(create_test_app(db_session))
+
+    manifest = {
+        "schemaVersion": 1,
+        "releaseNumber": 1,
+        "manifestVersion": "sha256:" + "a" * 64,
+        "posts": [],
+    }
+
+    first_response = client.post("/posts/releases", json=manifest)
+    retry_response = client.post("/posts/releases", json=manifest)
+
+    assert first_response.status_code == 200
+    assert retry_response.status_code == 200
+    assert retry_response.json() == first_response.json()
+
+    release_count = db_session.scalar(select(func.count()).select_from(ManifestRelease))
+
+    assert release_count == 1
+
+
+def test_same_release_with_different_fingerprint_returns_409(
+    db_session: Session,
+) -> None:
+    client = TestClient(create_test_app(db_session))
+
+    manifest = {
+        "schemaVersion": 1,
+        "releaseNumber": 1,
+        "manifestVersion": "sha256:" + "a" * 64,
+        "posts": [],
+    }
+
+    first_reponse = client.post("/posts/releases", json=manifest)
+
+    conflicting_manifest = {
+        **manifest,
+        "manifestVersion": "sha256:" + "b" * 64,
+    }
+
+    response = client.post("/posts/releases", json=conflicting_manifest)
+
+    assert first_reponse.status_code == 200
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "MANIFEST_RELEASE_CONFLICT"
+
+
+def test_older_release_returns_409(
+    db_session: Session,
+) -> None:
+    client = TestClient(create_test_app(db_session))
+
+    newer_manifest = {
+        "schemaVersion": 1,
+        "releaseNumber": 2,
+        "manifestVersion": "sha256:" + "c" * 64,
+        "posts": [],
+    }
+    older_manifest = {
+        **newer_manifest,
+        "releaseNumber": 1,
+        "manifestVersion": "sha256:" + "d" * 64,
+    }
+
+    first_response = client.post("/posts/releases", json=newer_manifest)
+    response = client.post("/posts/releases", json=older_manifest)
+
+    assert first_response.status_code == 200
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "MANIFEST_RELEASE_OUT_OF_ORDER"
+
+
+def test_retry_after_lost_response_returns_existing_release(db_session: Session) -> None:
+    client = TestClient(create_test_app(db_session))
+
+    manifest = {
+        "schemaVersion": 1,
+        "releaseNumber": 1,
+        "manifestVersion": "sha256:" + "a" * 64,
+        "posts": [],
+    }
+
+    # the server processes the request and commits the release
+    first_response = client.post("/posts/releases", json=manifest)
+
+    assert first_response.status_code == 200
+
+    # simulate the client losing the response:
+    # intentionally discard it and retry the same request.
+    retry_response = client.post("/posts/releases", json=manifest)
+
+    assert retry_response.status_code == 200
+    assert retry_response.json() == {
+        "releaseNumber": 1,
+        "manifestVersion": "sha256:" + "a" * 64,
+    }
+
+    release_count = db_session.scalar(select(func.count()).select_from(ManifestRelease))
+
+    assert release_count == 1

@@ -20,6 +20,7 @@ def test_settings_load_log_level(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert settings.log_level is LogLevel.DEBUG
 
+
 def test_settings_load_release_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("BLOG_API_RELEASE_API_KEY", "test-secret")
 
@@ -27,6 +28,7 @@ def test_settings_load_release_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert settings.release_api_key is not None
     assert settings.release_api_key.get_secret_value() == "test-secret"
+
 
 def test_release_api_key_is_optional(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("BLOG_API_RELEASE_API_KEY", raising=False)

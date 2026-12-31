@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from blog_api.database.base import Base
+from blog_api.posts.models import Post  # noqa: F401
 
 
 @pytest.fixture

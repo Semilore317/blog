@@ -43,9 +43,10 @@ def test_release_authentication_fails_when_credentials_are_missing(
     assert exc_info.value.status_code == 401
     assert exc_info.value.headers == {"WWW-Authenticate": "Bearer"}
 
+
 # wrong token supplied raises 401
 def test_release_authentication_rejects_invalid_credentials(
-    monkeypatch: pytest.MonkeyPatch
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
         "blog_api.posts.dependencies.get_settings",
@@ -61,6 +62,7 @@ def test_release_authentication_rejects_invalid_credentials(
         require_release_api_key(credentials)
 
     assert exc_info.value.status_code == 401
+
 
 # correct token supplied returns None(access granted)
 def test_release_authentication_accepts_valid_credentials(

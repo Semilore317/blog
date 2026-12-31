@@ -185,6 +185,7 @@ def test_published_slugs_can_be_swapped_between_posts(
     assert_that(first_post.slug).is_equal_to("second-post")
     assert_that(second_post.slug).is_equal_to("first-post")
 
+
 def test_manifest_release_rolls_back_all_changes_on_failure(
     db_session: Session,
     monkeypatch: pytest.MonkeyPatch,
