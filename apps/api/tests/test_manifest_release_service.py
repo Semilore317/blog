@@ -184,3 +184,52 @@ def test_published_slugs_can_be_swapped_between_posts(
 
     assert_that(first_post.slug).is_equal_to("second-post")
     assert_that(second_post.slug).is_equal_to("first-post")
+
+def test_manifest_release_rolls_back_all_changes_on_failure(
+    db_session: Session,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    existing_id = uuid4()
+    introduced_id = uuid4()
+    service = ManifestReleaseService(db_session)
+
+    service.apply(
+        make_manifest(
+            1,
+            [make_post(str(existing_id), "original-slug", "Original title")],
+        )
+    )
+
+    def fail_commit() -> None:
+        raise RuntimeError("forced commit failure")
+
+    monkeypatch.setattr(db_session, "commit", fail_commit)
+
+    with pytest.raises(RuntimeError, match="forced commit failure"):
+        service.apply(
+            make_manifest(
+                2,
+                [
+                    make_post(
+                        str(existing_id),
+                        "updated-slug",
+                        "Updated title",
+                    ),
+                    make_post(
+                        str(introduced_id),
+                        "introduced-slug",
+                        "Introduced title",
+                    ),
+                ],
+                fingerprint="b",
+            )
+        )
+
+    existing_post = db_session.get(Post, existing_id)
+
+    assert existing_post is not None
+    assert_that(existing_post.slug).is_equal_to("original-slug")
+    assert_that(existing_post.title).is_equal_to("Original title")
+    assert_that(existing_post.release_version).is_equal_to(1)
+    assert_that(db_session.get(Post, introduced_id)).is_none()
+    assert_that(db_session.get(ManifestRelease, 2)).is_none()

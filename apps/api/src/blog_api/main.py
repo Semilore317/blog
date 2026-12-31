@@ -31,6 +31,10 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    @app.get("/")
+    def home() -> dict[str, str]:
+        return {"message": "Hello"}
+
     # fmt: off
     app.add_exception_handler(
         ApplicationError,

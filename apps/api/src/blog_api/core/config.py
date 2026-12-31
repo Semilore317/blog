@@ -1,6 +1,7 @@
 from enum import StrEnum
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,6 +31,8 @@ class Settings(BaseSettings):
     environment: str = "development"
 
     database_url: str = "sqlite:///./.data/blog.db"
+
+    release_api_key: SecretStr | None = None
 
     log_level: LogLevel = LogLevel.INFO
 
