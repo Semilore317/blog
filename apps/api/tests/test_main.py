@@ -1,7 +1,10 @@
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 
 from blog_api.core.exceptions import ResourceNotFoundError
 from blog_api.main import create_app
+from blog_api.posts.application.release_service import ManifestReleaseService
 
 
 def test_create_app_uses_configured_metadata() -> None:
@@ -10,6 +13,19 @@ def test_create_app_uses_configured_metadata() -> None:
     assert app.title == "Abraham Bankole's Blog API"
     assert app.description == "Backend API for my personal blog."
     assert app.version == "0.1.0"
+
+
+def test_lifespan_wires_manifest_release_service_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "blog_api.main.create_database_engine",
+        lambda: create_engine("sqlite://"),
+    )
+    app = create_app()
+
+    with TestClient(app), app.state.manifest_release_service_provider() as service:
+        assert isinstance(service, ManifestReleaseService)
 
 
 def test_application_error_returns_consistent_response() -> None:

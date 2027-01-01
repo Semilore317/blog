@@ -1,12 +1,25 @@
 import secrets
-from typing import Annotated
+from collections.abc import Callable, Generator
+from contextlib import AbstractContextManager
+from typing import Annotated, cast
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from blog_api.core.config import get_settings
+from blog_api.posts.application.release_service import ManifestReleaseService
 
 bearer_scheme = HTTPBearer(auto_error=False)
+
+
+def get_manifest_release_service(request: Request) -> Generator[ManifestReleaseService]:
+    provider = cast(
+        Callable[[], AbstractContextManager[ManifestReleaseService]],
+        request.app.state.manifest_release_service_provider,
+    )
+
+    with provider() as service:
+        yield service
 
 
 def require_release_api_key(

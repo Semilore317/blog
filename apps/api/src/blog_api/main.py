@@ -1,6 +1,6 @@
 import logging
-from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
+from collections.abc import AsyncGenerator, Generator
+from contextlib import asynccontextmanager, contextmanager
 
 from fastapi import FastAPI
 
@@ -11,6 +11,8 @@ from blog_api.core.handlers import application_error_handler
 from blog_api.core.logging import configure_logging
 from blog_api.database.engine import create_database_engine
 from blog_api.database.session import create_session_factory
+from blog_api.posts.application.release_service import ManifestReleaseService
+from blog_api.posts.persistence.unit_of_work import SqlAlchemyManifestReleaseUnitOfWork
 
 
 def create_app() -> FastAPI:
@@ -52,7 +54,15 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Manage application resource."""
     engine = create_database_engine()
     app.state.engine = engine
-    app.state.session_factory = create_session_factory(engine)
+    session_factory = create_session_factory(engine)
+    app.state.session_factory = session_factory
+
+    @contextmanager
+    def manifest_release_service_provider() -> Generator[ManifestReleaseService]:
+        with session_factory() as session:
+            yield ManifestReleaseService(SqlAlchemyManifestReleaseUnitOfWork(session))
+
+    app.state.manifest_release_service_provider = manifest_release_service_provider
 
     try:
         yield

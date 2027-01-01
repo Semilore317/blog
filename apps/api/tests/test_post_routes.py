@@ -1,5 +1,3 @@
-from collections.abc import Generator
-
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -10,8 +8,12 @@ from sqlalchemy.orm import Session
 from blog_api.core.config import Settings
 from blog_api.core.exceptions import ApplicationError
 from blog_api.core.handlers import application_error_handler
-from blog_api.database.dependencies import get_db_session
-from blog_api.posts.dependencies import require_release_api_key
+from blog_api.posts.application.release_service import ManifestReleaseService
+from blog_api.posts.dependencies import (
+    get_manifest_release_service,
+    require_release_api_key,
+)
+from blog_api.posts.persistence.unit_of_work import SqlAlchemyManifestReleaseUnitOfWork
 from blog_api.posts.releases import ManifestRelease
 from blog_api.posts.routes import router
 
@@ -28,10 +30,9 @@ def create_test_app(
         application_error_handler,
     )
 
-    def override_db_session() -> Generator[Session]:
-        yield db_session
-
-    app.dependency_overrides[get_db_session] = override_db_session
+    app.dependency_overrides[get_manifest_release_service] = lambda: ManifestReleaseService(
+        SqlAlchemyManifestReleaseUnitOfWork(db_session)
+    )
 
     if authenticate:
         app.dependency_overrides[require_release_api_key] = lambda: None

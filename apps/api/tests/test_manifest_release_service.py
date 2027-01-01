@@ -2,11 +2,15 @@ from uuid import uuid4
 
 import pytest
 from assertpy import assert_that
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from blog_api.core.exceptions import ApplicationError
+from blog_api.posts.application.release_service import ManifestReleaseService
 from blog_api.posts.models import Post
-from blog_api.posts.release_service import ManifestReleaseService
+from blog_api.posts.persistence.unit_of_work import (
+    SqlAlchemyManifestReleaseUnitOfWork,
+)
 from blog_api.posts.releases import ManifestRelease
 from blog_api.posts.schemas import PostManifestRequest
 
@@ -40,6 +44,10 @@ def make_post(
     }
 
 
+def make_service(session: Session) -> ManifestReleaseService:
+    return ManifestReleaseService(SqlAlchemyManifestReleaseUnitOfWork(session))
+
+
 def test_apply_creates_posts_and_release(db_session: Session) -> None:
     post_id = uuid4()
     manifest = make_manifest(
@@ -47,7 +55,7 @@ def test_apply_creates_posts_and_release(db_session: Session) -> None:
         [make_post(str(post_id), "building-bristle", "Building Bristle")],
     )
 
-    result = ManifestReleaseService(db_session).apply(manifest)
+    result = make_service(db_session).apply(manifest)
 
     post = db_session.get(Post, post_id)
     release = db_session.get(ManifestRelease, 1)
@@ -67,7 +75,7 @@ def test_apply_updates_posts_and_unpublishes_missing_posts(
 ) -> None:
     retained_id = uuid4()
     removed_id = uuid4()
-    service = ManifestReleaseService(db_session)
+    service = make_service(db_session)
 
     service.apply(
         make_manifest(
@@ -110,7 +118,7 @@ def test_same_release_and_fingerprint_is_idempotent(
         1,
         [make_post(str(post_id), "building-bristle", "Building Bristle")],
     )
-    service = ManifestReleaseService(db_session)
+    service = make_service(db_session)
 
     first_result = service.apply(manifest)
     second_result = service.apply(manifest)
@@ -120,14 +128,16 @@ def test_same_release_and_fingerprint_is_idempotent(
     assert release is not None
 
     assert_that(first_result.release_number).is_equal_to(second_result.release_number)
-    assert_that(len(service.posts.list_all())).is_equal_to(1)
+    post_count = db_session.scalar(select(func.count()).select_from(Post))
+
+    assert_that(post_count).is_equal_to(1)
     assert_that(release.manifest_version).is_equal_to(manifest.manifest_version)
 
 
 def test_same_release_with_different_fingerprint_is_rejected(
     db_session: Session,
 ) -> None:
-    service = ManifestReleaseService(db_session)
+    service = make_service(db_session)
 
     service.apply(make_manifest(1, [], fingerprint="a"))
 
@@ -138,7 +148,7 @@ def test_same_release_with_different_fingerprint_is_rejected(
 
 
 def test_older_release_is_rejected(db_session: Session) -> None:
-    service = ManifestReleaseService(db_session)
+    service = make_service(db_session)
 
     service.apply(make_manifest(2, [], fingerprint="b"))
 
@@ -153,7 +163,7 @@ def test_published_slugs_can_be_swapped_between_posts(
 ) -> None:
     first_id = uuid4()
     second_id = uuid4()
-    service = ManifestReleaseService(db_session)
+    service = make_service(db_session)
 
     service.apply(
         make_manifest(
@@ -192,7 +202,7 @@ def test_manifest_release_rolls_back_all_changes_on_failure(
 ) -> None:
     existing_id = uuid4()
     introduced_id = uuid4()
-    service = ManifestReleaseService(db_session)
+    service = make_service(db_session)
 
     service.apply(
         make_manifest(

@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from blog_api.core.handlers import application_error_handler
-from blog_api.posts.release_service import ManifestReleaseConflictError
+from blog_api.posts.application.release_service import ManifestReleaseConflictError
 
 
 def test_manifest_release_conflict_returns_409() -> None:
