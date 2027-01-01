@@ -244,3 +244,44 @@ def test_manifest_release_rolls_back_all_changes_on_failure(
     assert_that(existing_post.release_version).is_equal_to(1)
     assert_that(db_session.get(Post, introduced_id)).is_none()
     assert_that(db_session.get(ManifestRelease, 2)).is_none()
+
+
+def test_retry_after_commit_with_lost_response_is_idempotent(
+    db_session: Session,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    post_id = uuid4()
+    manifest = make_manifest(
+        1,
+        [make_post(str(post_id), "building-bristle", "Building Bristle")],
+    )
+    service = make_service(db_session)
+
+    real_commit = db_session.commit
+
+    def commit_then_lose_response() -> None:
+        real_commit()
+        raise RuntimeError("response lost after commit")
+
+    monkeypatch.setattr(db_session, "commit", commit_then_lose_response)
+
+    with pytest.raises(RuntimeError, match="response lost after commit"):
+        service.apply(manifest)
+
+    # the database committed even though the caller received an error.
+    assert db_session.get(Post, post_id) is not None
+    assert db_session.get(ManifestRelease, 1) is not None
+
+    # restore normal commit behavior and retry the exact same release.
+    monkeypatch.setattr(db_session, "commit", real_commit)
+
+    result = service.apply(manifest)
+
+    assert_that(result.release_number).is_equal_to(1)
+    assert_that(result.manifest_version).is_equal_to(manifest.manifest_version)
+
+    post_count = db_session.scalar(select(func.count()).select_from(Post))
+    release_count = db_session.scalar(select(func.count()).select_from(ManifestRelease))
+
+    assert_that(post_count).is_equal_to(1)
+    assert_that(release_count).is_equal_to(1)
