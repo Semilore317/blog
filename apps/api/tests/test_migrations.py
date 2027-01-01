@@ -9,7 +9,7 @@ from sqlalchemy import Connection, Engine, create_engine, inspect, text
 API_ROOT = Path(__file__).resolve().parents[1]
 
 INITIAL_REVISION = "4689dcefb6a0"
-LATEST_REVISION = "c2b7a6e91d43"
+LATEST_REVISION = "efe322b0d829"
 
 
 def run_upgrade(engine: Engine, revision: str) -> None:
