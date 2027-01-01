@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 
+from _test_client import create_test_client
 from blog_api.core.exceptions import ResourceNotFoundError
 from blog_api.main import create_app
 from blog_api.posts.application.release_service import ManifestReleaseService
@@ -35,7 +36,7 @@ def test_application_error_returns_consistent_response() -> None:
     def raise_not_found() -> None:
         raise ResourceNotFoundError("post")
 
-    client = TestClient(app)
+    client = create_test_client(app)
     response = client.get("/test-error")
 
     # fmt: off

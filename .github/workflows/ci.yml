@@ -157,8 +157,11 @@ jobs:
       - name: Check formatting
         run: uv run --locked ruff format --check src tests
 
-      - name: Type check
+      - name: Check import boundaries
         run: uv run --locked lint-imports
+
+      - name: Type check
+        run: uv run --locked pyright
 
       - name: Run tests
         run: uv run --locked pytest -v

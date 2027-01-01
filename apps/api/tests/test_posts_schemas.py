@@ -1,3 +1,4 @@
+from typing import TypedDict
 from uuid import uuid4
 
 import pytest
@@ -7,8 +8,22 @@ from pydantic import ValidationError
 from blog_api.posts.schemas import PostManifestRequest
 
 
+class ManifestPostPayload(TypedDict):
+    id: str
+    slug: str
+    title: str
+    status: str
+
+
+class ManifestPayload(TypedDict):
+    schemaVersion: int
+    releaseNumber: int
+    manifestVersion: str
+    posts: list[ManifestPostPayload]
+
+
 @pytest.fixture
-def valid_manifest() -> dict[str, object]:
+def valid_manifest() -> ManifestPayload:
     return {
         "schemaVersion": 1,
         "releaseNumber": 1,
@@ -25,7 +40,7 @@ def valid_manifest() -> dict[str, object]:
 
 
 def test_valid_manifest_is_accepted(
-    valid_manifest: dict[str, object],
+    valid_manifest: ManifestPayload,
 ) -> None:
     manifest = PostManifestRequest.model_validate(valid_manifest)
 
@@ -36,7 +51,7 @@ def test_valid_manifest_is_accepted(
 
 
 def test_unsupported_schema_version_is_rejected(
-    valid_manifest: dict[str, object],
+    valid_manifest: ManifestPayload,
 ) -> None:
     valid_manifest["schemaVersion"] = 2
 
@@ -45,7 +60,7 @@ def test_unsupported_schema_version_is_rejected(
 
 
 def test_zero_release_number_is_rejected(
-    valid_manifest: dict[str, object],
+    valid_manifest: ManifestPayload,
 ) -> None:
     valid_manifest["releaseNumber"] = 0
 
@@ -54,7 +69,7 @@ def test_zero_release_number_is_rejected(
 
 
 def test_malformed_fingerprint_is_rejected(
-    valid_manifest: dict[str, object],
+    valid_manifest: ManifestPayload,
 ) -> None:
     valid_manifest["manifestVersion"] = "sha256:invalid"
 
@@ -63,37 +78,30 @@ def test_malformed_fingerprint_is_rejected(
 
 
 def test_invalid_post_uuid_is_rejected(
-    valid_manifest: dict[str, object],
+    valid_manifest: ManifestPayload,
 ) -> None:
-    posts = valid_manifest["posts"]
-    assert isinstance(posts, list)
-
-    post = posts[0]
-    assert isinstance(post, dict)
-    post["id"] = "not-a-uuid"
+    valid_manifest["posts"][0]["id"] = "not-a-uuid"
 
     with pytest.raises(ValidationError):
         PostManifestRequest.model_validate(valid_manifest)
 
 
 def test_unsupported_post_status_is_rejected(
-    valid_manifest: dict[str, object],
+    valid_manifest: ManifestPayload,
 ) -> None:
-    posts = valid_manifest["posts"]
-    assert isinstance(posts, list)
-
-    post = posts[0]
-    assert isinstance(post, dict)
-    post["status"] = "archived"
+    valid_manifest["posts"][0]["status"] = "archived"
 
     with pytest.raises(ValidationError):
         PostManifestRequest.model_validate(valid_manifest)
 
 
 def test_unexpected_manifest_field_is_rejected(
-    valid_manifest: dict[str, object],
+    valid_manifest: ManifestPayload,
 ) -> None:
-    valid_manifest["unexpected"] = "value"
+    invalid_manifest: dict[str, object] = {
+        **valid_manifest,
+        "unexpected": "value",
+    }
 
     with pytest.raises(ValidationError):
-        PostManifestRequest.model_validate(valid_manifest)
+        PostManifestRequest.model_validate(invalid_manifest)

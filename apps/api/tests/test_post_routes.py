@@ -1,10 +1,12 @@
+from typing import TypedDict
+
 import pytest
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from _test_client import create_test_client
 from blog_api.core.config import Settings
 from blog_api.core.exceptions import ApplicationError
 from blog_api.core.handlers import application_error_handler
@@ -16,6 +18,20 @@ from blog_api.posts.dependencies import (
 from blog_api.posts.persistence.unit_of_work import SqlAlchemyManifestReleaseUnitOfWork
 from blog_api.posts.releases import ManifestRelease
 from blog_api.posts.routes import router
+
+
+class ManifestPostPayload(TypedDict):
+    id: str
+    slug: str
+    title: str
+    status: str
+
+
+class ManifestPayload(TypedDict):
+    schemaVersion: int
+    releaseNumber: int
+    manifestVersion: str
+    posts: list[ManifestPostPayload]
 
 
 def create_test_app(
@@ -43,7 +59,7 @@ def create_test_app(
 def test_apply_manifest_release_returns_camel_case_response(
     db_session: Session,
 ) -> None:
-    client = TestClient(create_test_app(db_session))
+    client = create_test_client(create_test_app(db_session))
 
     response = client.post(
         "/posts/releases",
@@ -63,7 +79,7 @@ def test_apply_manifest_release_returns_camel_case_response(
 
 
 def test_apply_manifest_release_rejects_invalid_manifest(db_session: Session) -> None:
-    client = TestClient(create_test_app(db_session))
+    client = create_test_client(create_test_app(db_session))
 
     response = client.post(
         "/posts/releases",
@@ -87,7 +103,7 @@ def test_apply_manifest_release_rejects_missing_credentials(
         lambda: Settings(release_api_key=SecretStr("test-secret")),
     )
 
-    client = TestClient(create_test_app(db_session, authenticate=False))
+    client = create_test_client(create_test_app(db_session, authenticate=False))
 
     response = client.post(
         "/posts/releases",
@@ -112,7 +128,7 @@ def test_apply_manifest_release_accepts_valid_credentials(
         lambda: Settings(release_api_key=SecretStr("test-secret")),
     )
 
-    client = TestClient(create_test_app(db_session, authenticate=False))
+    client = create_test_client(create_test_app(db_session, authenticate=False))
 
     response = client.post(
         "/posts/releases",
@@ -132,9 +148,9 @@ def test_apply_manifest_release_accepts_valid_credentials(
 def test_retry_after_success_returns_existing_release(
     db_session: Session,
 ) -> None:
-    client = TestClient(create_test_app(db_session))
+    client = create_test_client(create_test_app(db_session))
 
-    manifest = {
+    manifest: ManifestPayload = {
         "schemaVersion": 1,
         "releaseNumber": 1,
         "manifestVersion": "sha256:" + "a" * 64,
@@ -156,9 +172,9 @@ def test_retry_after_success_returns_existing_release(
 def test_same_release_with_different_fingerprint_returns_409(
     db_session: Session,
 ) -> None:
-    client = TestClient(create_test_app(db_session))
+    client = create_test_client(create_test_app(db_session))
 
-    manifest = {
+    manifest: ManifestPayload = {
         "schemaVersion": 1,
         "releaseNumber": 1,
         "manifestVersion": "sha256:" + "a" * 64,
@@ -182,15 +198,15 @@ def test_same_release_with_different_fingerprint_returns_409(
 def test_older_release_returns_409(
     db_session: Session,
 ) -> None:
-    client = TestClient(create_test_app(db_session))
+    client = create_test_client(create_test_app(db_session))
 
-    newer_manifest = {
+    newer_manifest: ManifestPayload = {
         "schemaVersion": 1,
         "releaseNumber": 2,
         "manifestVersion": "sha256:" + "c" * 64,
         "posts": [],
     }
-    older_manifest = {
+    older_manifest: ManifestPayload = {
         **newer_manifest,
         "releaseNumber": 1,
         "manifestVersion": "sha256:" + "d" * 64,
@@ -205,9 +221,9 @@ def test_older_release_returns_409(
 
 
 def test_retry_after_lost_response_returns_existing_release(db_session: Session) -> None:
-    client = TestClient(create_test_app(db_session))
+    client = create_test_client(create_test_app(db_session))
 
-    manifest = {
+    manifest: ManifestPayload = {
         "schemaVersion": 1,
         "releaseNumber": 1,
         "manifestVersion": "sha256:" + "a" * 64,

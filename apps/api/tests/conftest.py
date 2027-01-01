@@ -6,8 +6,10 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+import blog_api.posts.models as _models
 from blog_api.database.base import Base
-from blog_api.posts.models import Post  # noqa: F401
+
+_ = _models
 
 
 @pytest.fixture

@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
+from _test_client import create_test_client
 from blog_api.core.handlers import application_error_handler
 from blog_api.posts.application.release_service import ManifestReleaseConflictError
 
@@ -19,7 +19,7 @@ def test_manifest_release_conflict_returns_409() -> None:
             message="This release number was already used with a different manifest.",
         )
 
-    response = TestClient(app).get("/test")
+    response = create_test_client(app).get("/test")
 
     assert response.status_code == 409
     assert response.json() == {

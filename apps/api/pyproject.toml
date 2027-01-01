@@ -54,6 +54,7 @@ select = [
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
+typeCheckingMode = "strict"
 
 [tool.importlinter]
 root_package = "blog_api"

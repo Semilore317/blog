@@ -3,13 +3,12 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import Connection, create_engine, pool
 
+import blog_api.posts.models as _models
+import blog_api.posts.releases as _releases
 from blog_api.core.config import get_settings
 from blog_api.database.base import Base
-from blog_api.posts.models import (  # noqa: F401
-    Comment,
-    Post,
-)
-from blog_api.posts.releases import ManifestRelease  # noqa: F401
+
+_ = (_models, _releases)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

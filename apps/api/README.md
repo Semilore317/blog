@@ -9,7 +9,7 @@ The API uses Python 3.13 and `uv`.
 Installs locked dependencies:
 
 ```bash
-uv sync --locked ---dev
+uv sync --locked --group dev
 ```
 
 Run the API locally:

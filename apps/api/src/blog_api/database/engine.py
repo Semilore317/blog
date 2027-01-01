@@ -1,3 +1,5 @@
+import sqlite3
+
 from sqlalchemy import Engine, create_engine, event
 
 from blog_api.core.config import get_settings
@@ -25,10 +27,10 @@ def configure_sqlite(engine: Engine) -> None:
 
     @event.listens_for(engine, "connect")
     def set_sqlite_pragmas(
-        dbapi_connection: object,
+        dbapi_connection: sqlite3.Connection,
         _connection_record: object,
     ) -> None:
-        cursor = dbapi_connection.cursor()  # type: ignore[attr-defined]
+        cursor = dbapi_connection.cursor()
 
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.execute("PRAGMA synchronous=FULL")
