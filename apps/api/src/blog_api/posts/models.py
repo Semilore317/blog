@@ -1,6 +1,16 @@
 import uuid
 
-from sqlalchemy import Boolean, Index, Integer, String, text
+from sqlalchemy import (
+    Boolean,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from blog_api.database.base import TimestampedBase
@@ -29,3 +39,47 @@ class Post(TimestampedBase):
     is_published: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     release_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
+class Comment(TimestampedBase):
+    """A durable discussion comment belonging to a post."""
+
+    __tablename__ = "comments"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "id",
+            "post_id",
+            name="uq_comments_id_post_id",
+        ),
+        ForeignKeyConstraint(
+            ["parent_id", "post_id"],
+            ["comments.id", "comments.post_id"],
+            name="fk_comments_parent_post",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "ix_comments_post_parent_created_id",
+            "post_id",
+            "parent_id",
+            "created_at",
+            "id",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+
+    post_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("posts.id", ondelete="RESTRICT"),  # prevent destroying thread structure
+        nullable=False,
+    )
+
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True)
+
+    body: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )

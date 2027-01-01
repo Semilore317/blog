@@ -9,7 +9,7 @@ from sqlalchemy import Connection, Engine, create_engine, inspect, text
 API_ROOT = Path(__file__).resolve().parents[1]
 
 INITIAL_REVISION = "4689dcefb6a0"
-LATEST_REVISION = "e557fa291115"
+LATEST_REVISION = "c2b7a6e91d43"
 
 
 def run_upgrade(engine: Engine, revision: str) -> None:
@@ -41,6 +41,7 @@ def test_fresh_database_upgrades_to_head(tmp_path: Path) -> None:
 
             assert "posts" in tables
             assert "manifest_releases" in tables
+            assert "comments" in tables
             assert get_current_revision(connection) == LATEST_REVISION
     finally:
         engine.dispose()
@@ -102,10 +103,13 @@ def test_existing_database_upgrades_without_losing_posts(tmp_path: Path) -> None
                 .one()
             )
 
+            tables = set(inspect(connection).get_table_names())
+
             assert post["id"] == post_id
             assert post["slug"] == "existing-post"
             assert post["title"] == "Existing post"
-            assert "manifest_releases" in inspect(connection).get_table_names()
+            assert "manifest_releases" in tables
+            assert "comments" in tables
             assert get_current_revision(connection) == LATEST_REVISION
     finally:
         engine.dispose()
@@ -124,6 +128,7 @@ def test_database_can_be_downgraded_and_upgraded_again(tmp_path: Path) -> None:
 
             assert "posts" in tables
             assert "manifest_releases" not in tables
+            assert "comments" not in tables
             assert get_current_revision(connection) == INITIAL_REVISION
 
         run_downgrade(engine, "base")
@@ -133,6 +138,7 @@ def test_database_can_be_downgraded_and_upgraded_again(tmp_path: Path) -> None:
 
             assert "posts" not in tables
             assert "manifest_releases" not in tables
+            assert "comments" not in tables
             assert get_current_revision(connection) is None
 
         run_upgrade(engine, "head")
@@ -142,6 +148,7 @@ def test_database_can_be_downgraded_and_upgraded_again(tmp_path: Path) -> None:
 
             assert "posts" in tables
             assert "manifest_releases" in tables
+            assert "comments" in tables
             assert get_current_revision(connection) == LATEST_REVISION
     finally:
         engine.dispose()
