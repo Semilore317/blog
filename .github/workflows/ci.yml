@@ -201,4 +201,7 @@ jobs:
         run: bun run api:contract
 
       - name: Verify generated contracts
-        run: git diff --exit-code -- apps/api/openapi.json apps/web/src/lib/api/schema.s.ts
+        run: |
+          git diff --exit-code -- \
+            apps/api/openapi.json \
+            apps/web/src/lib/api/schema.d.ts
