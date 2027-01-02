@@ -22,6 +22,7 @@ class Settings(BaseSettings):
         env_prefix="BLOG_API_",
         env_file=".env",
         env_file_encoding="utf-8",
+        env_ignore_empty=True,
         extra="ignore",
     )
 
@@ -29,6 +30,15 @@ class Settings(BaseSettings):
     app_description: str = "Backend API for my personal blog."
     app_version: str = "0.1.0"
     environment: str = "development"
+
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+
+    github_client_id: str | None = None
+    github_client_secret: SecretStr | None = None
+
+    oauth_transaction_encryption_key: SecretStr | None = None
+    oauth_redirect_base_url: str | None = None
 
     database_url: str = "sqlite:///./.data/blog.db"
 

@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager, contextmanager
 from fastapi import FastAPI
 
 from blog_api.api import api_router
+from blog_api.auth.oauth import create_oauth_registry
 from blog_api.core.config import get_settings
 from blog_api.core.exceptions import ApplicationError
 from blog_api.core.handlers import application_error_handler
@@ -52,19 +53,24 @@ def create_app() -> FastAPI:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Manage application resource."""
+    oauth = create_oauth_registry(get_settings())
+    app.state.oauth = oauth
+
     engine = create_database_engine()
-    app.state.engine = engine
-    session_factory = create_session_factory(engine)
-    app.state.session_factory = session_factory
-
-    @contextmanager
-    def manifest_release_service_provider() -> Generator[ManifestReleaseService]:
-        with session_factory() as session:
-            yield ManifestReleaseService(SqlAlchemyManifestReleaseUnitOfWork(session))
-
-    app.state.manifest_release_service_provider = manifest_release_service_provider
 
     try:
+        app.state.engine = engine
+
+        session_factory = create_session_factory(engine)
+        app.state.session_factory = session_factory
+
+        @contextmanager
+        def manifest_release_service_provider() -> Generator[ManifestReleaseService]:
+            with session_factory() as session:
+                yield ManifestReleaseService(SqlAlchemyManifestReleaseUnitOfWork(session))
+
+        app.state.manifest_release_service_provider = manifest_release_service_provider
+
         yield
     finally:
         engine.dispose()

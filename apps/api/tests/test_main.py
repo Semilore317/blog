@@ -1,4 +1,5 @@
 import pytest
+from authlib.integrations.starlette_client import OAuth
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 
@@ -48,3 +49,20 @@ def test_application_error_returns_consistent_response() -> None:
         }
     }
     # fmt: on
+
+
+def test_lifespan_wires_application_sevices(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "blog_api.main.create_database_engine",
+        lambda: create_engine("sqlite://"),
+    )
+
+    app = create_app()
+
+    with TestClient(app):
+        with app.state.manifest_release_service_provider() as service:
+            assert isinstance(service, ManifestReleaseService)
+
+        assert isinstance(app.state.oauth, OAuth)
